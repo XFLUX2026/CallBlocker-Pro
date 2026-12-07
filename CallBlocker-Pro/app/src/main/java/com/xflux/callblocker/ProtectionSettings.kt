@@ -19,5 +19,6 @@ object ProtectionSettings {
             .edit()
             .putBoolean(KEY_ENABLED, enabled)
             .apply()
+        CloudBackupManager.requestSync(context)
     }
 }
