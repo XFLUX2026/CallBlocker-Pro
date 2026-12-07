@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.*
@@ -29,7 +28,6 @@ private data class SamuraiMessage(val text: String, val fromUser: Boolean)
 private val SamuraiBg = Color(0xFF080D13)
 private val SamuraiPanel = Color(0xFF141E29)
 private val SamuraiMint = Color(0xFF28D7B4)
-private val SamuraiBlue = Color(0xFF4C8DFF)
 private val SamuraiGold = Color(0xFFC9A45C)
 private val SamuraiMuted = Color(0xFFAAB7C5)
 
@@ -100,9 +98,7 @@ fun SamuraiAssistantScreen(
                     Text("Protetor digital", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                     Text("Orientação passo a passo", color = SamuraiMuted, fontSize = 12.sp)
                 }
-                Surface(color = Color(0xFF173C38), shape = CircleShape) {
-                    Icon(Icons.Default.Shield, null, tint = SamuraiMint, modifier = Modifier.padding(9.dp).size(20.dp))
-                }
+                Text("X", color = SamuraiGold, fontWeight = FontWeight.Black, fontSize = 25.sp)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -193,15 +189,18 @@ fun SamuraiAssistantScreen(
             }
         }
         Spacer(Modifier.height(9.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onOpenProtection, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp)) {
-                Text("Proteção", fontSize = 11.sp, maxLines = 1)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                AssistChip(onClick = onOpenProtection, label = { Text("Proteção") },
+                    colors = AssistChipDefaults.assistChipColors(containerColor = Color(0xFF172633), labelColor = SamuraiMint))
             }
-            OutlinedButton(onClick = onOpenAllowed, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp)) {
-                Text("Permitidos", fontSize = 11.sp, maxLines = 1)
+            item {
+                AssistChip(onClick = onOpenAllowed, label = { Text("Permitidos") },
+                    colors = AssistChipDefaults.assistChipColors(containerColor = Color(0xFF172633), labelColor = SamuraiMint))
             }
-            OutlinedButton(onClick = onOpenBlocked, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 6.dp)) {
-                Text("Bloqueados", fontSize = 11.sp, maxLines = 1)
+            item {
+                AssistChip(onClick = onOpenBlocked, label = { Text("Bloqueados") },
+                    colors = AssistChipDefaults.assistChipColors(containerColor = Color(0xFF172633), labelColor = SamuraiMint))
             }
         }
         Text(
