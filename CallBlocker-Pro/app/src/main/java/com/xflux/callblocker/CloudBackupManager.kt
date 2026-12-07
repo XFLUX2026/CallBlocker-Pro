@@ -3,22 +3,23 @@ package com.xflux.callblocker
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import androidx.work.BackoffPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Mantém um único arquivo JSON no provedor escolhido pelo usuário (Google Drive,
- * OneDrive ou outro provedor SAF). O URI persistido permite atualizar o mesmo
- * arquivo automaticamente enquanto a permissão do provedor continuar válida.
+ * Mantém um arquivo JSON no provedor escolhido pelo usuário (Drive, OneDrive
+ * ou outro provedor SAF). A permissão persistente permite sincronizar depois
+ * que a tela fecha ou o processo do app é recriado.
  */
 object CloudBackupManager {
     private const val PREFS = "cloud_backup_settings"
     private const val KEY_URI = "backup_uri"
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private const val UNIQUE_WORK = "callblocker-cloud-backup"
     private val mutex = Mutex()
 
     fun isConnected(context: Context): Boolean =
@@ -26,30 +27,43 @@ object CloudBackupManager {
             .getString(KEY_URI, null) != null
 
     fun connect(context: Context, uri: Uri, grantFlags: Int) {
-        val flags = grantFlags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or
-            Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        val requiredFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
+            Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        val flags = grantFlags and requiredFlags
+        require(flags and requiredFlags == requiredFlags) {
+            "O provedor não concedeu permissão de leitura e gravação para manter o backup automático."
+        }
         try {
             context.contentResolver.takePersistableUriPermission(uri, flags)
-        } catch (_: SecurityException) {
-            // Alguns provedores não oferecem permissão persistente. O backup manual
-            // ainda funciona durante a sessão, mas a sincronização futura pode falhar.
-        } catch (_: UnsupportedOperationException) {
+        } catch (error: Exception) {
+            throw IllegalStateException(
+                "Este provedor não permite acesso persistente ao arquivo. Escolha Google Drive, OneDrive ou outro provedor compatível.",
+                error
+            )
         }
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit().putString(KEY_URI, uri.toString()).apply()
     }
 
+    /** Agenda uma cópia durável; o trabalho continua mesmo se a tela for fechada. */
     fun requestSync(context: Context) {
-        val appContext = context.applicationContext
-        scope.launch { runCatching { sync(appContext) } }
+        val request = OneTimeWorkRequestBuilder<CloudBackupWorker>()
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            .build()
+        WorkManager.getInstance(context.applicationContext).enqueueUniqueWork(
+            UNIQUE_WORK,
+            ExistingWorkPolicy.APPEND_OR_REPLACE,
+            request
+        )
     }
 
     suspend fun sync(context: Context): Int? = mutex.withLock {
         val uriText = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_URI, null) ?: return@withLock null
         val uri = Uri.parse(uriText)
-        val output = context.contentResolver.openOutputStream(uri, "wt")
-            ?: context.contentResolver.openOutputStream(uri)
+        val output = runCatching {
+            context.contentResolver.openOutputStream(uri, "wt")
+        }.getOrNull() ?: context.contentResolver.openOutputStream(uri, "w")
             ?: error("Não foi possível gravar no arquivo conectado.")
         output.use { BackupManager.export(context, it) }
     }
@@ -63,7 +77,7 @@ object CloudBackupManager {
         val input = context.contentResolver.openInputStream(uri)
             ?: error("Não foi possível abrir o backup no provedor escolhido.")
         val inserted = input.use { BackupManager.restore(context, it) }
-        // Atualiza o arquivo na nuvem com a mesclagem final, sem perder dados locais.
+        // Atualiza o arquivo com a mesclagem final, sem apagar dados locais.
         sync(context)
         return inserted
     }
