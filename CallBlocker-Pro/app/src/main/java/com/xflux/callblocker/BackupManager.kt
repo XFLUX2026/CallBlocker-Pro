@@ -20,7 +20,8 @@ object BackupManager {
         "manual_block_list",
         "protection_settings",
         "history",
-        "history_room_migrated"
+        "history_room_migrated",
+        "allowed_ddd_settings"
     )
 
     suspend fun export(context: Context, output: OutputStream): Int = withContext(Dispatchers.IO) {
