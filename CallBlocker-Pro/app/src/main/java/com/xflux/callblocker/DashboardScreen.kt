@@ -167,7 +167,7 @@ private fun AnimatedXFluxRadar(active: Boolean, modifier: Modifier = Modifier) {
                 drawCircle(TechCyan.copy(alpha = .13f + i * .08f), r * (1f - i * .17f),
                     c, style = Stroke(width = (1.2f + i * .45f).dp.toPx()))
             }
-            androidx.compose.ui.graphics.drawscope.rotate(rotation, c) {
+            rotate(rotation, c) {
                 drawArc(Brush.sweepGradient(listOf(Color.Transparent, TechBlue, TechCyan, Color.Transparent)),
                     -38f, 112f, false,
                     topLeft = androidx.compose.ui.geometry.Offset(c.x-r,c.y-r),
