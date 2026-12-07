@@ -11,8 +11,8 @@ android {
         applicationId = "com.xflux.callblocker"
         minSdk = 29
         targetSdk = 35
-        versionCode = 12
-        versionName = "2.6.2"
+        versionCode = 13
+        versionName = "2.6.3"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
