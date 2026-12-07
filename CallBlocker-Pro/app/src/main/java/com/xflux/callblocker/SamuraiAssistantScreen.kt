@@ -5,13 +5,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Send
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -25,6 +23,13 @@ import androidx.compose.ui.unit.sp
 
 private data class SamuraiMessage(val text: String, val fromUser: Boolean)
 
+private val GuardianBackground = Color(0xFF080C12)
+private val GuardianPanel = Color(0xFF151D27)
+private val GuardianMint = Color(0xFF22D3B0)
+private val GuardianBlue = Color(0xFF3B82F6)
+private val GuardianGold = Color(0xFFC9A45C)
+private val GuardianMuted = Color(0xFFB5C0CC)
+
 @Composable
 fun SamuraiAssistantScreen(
     onOpenProtection: () -> Unit,
@@ -32,10 +37,12 @@ fun SamuraiAssistantScreen(
     onOpenBlocked: () -> Unit
 ) {
     val messages = remember {
-        mutableStateListOf(SamuraiMessage(
-            "Sou o Guardião XFLUX. Posso orientar sua proteção, explicar o CallBlocker Pro e ajudar com a privacidade do WhatsApp. O que deseja proteger?",
-            false
-        ))
+        mutableStateListOf(
+            SamuraiMessage(
+                "Sou o Guardião XFLUX. Posso orientar sua proteção, explicar o CallBlocker Pro e ajudar com a privacidade do WhatsApp. O que deseja proteger?",
+                false
+            )
+        )
     }
     var input by remember { mutableStateOf("") }
 
@@ -63,53 +70,161 @@ fun SamuraiAssistantScreen(
         }
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF080C12)).padding(14.dp)) {
-        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF151D27)), shape = RoundedCornerShape(22.dp)) {
-            Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(GuardianBackground)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = GuardianPanel),
+            shape = RoundedCornerShape(20.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Image(
                     painter = painterResource(R.drawable.samurai_guardian),
                     contentDescription = "Guardião Samurai XFLUX",
-                    modifier = Modifier.size(82.dp)
+                    modifier = Modifier.size(64.dp)
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("GUARDIÃO XFLUX", color = Color(0xFF22D3B0), fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                    Text("Assistente de proteção", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                    Text("Orientação passo a passo", color = Color(0xFFB5C0CC), fontSize = 12.sp)
+                    Text(
+                        "GUARDIÃO XFLUX",
+                        color = GuardianMint,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 1.sp,
+                        maxLines = 1
+                    )
+                    Text(
+                        "Assistente de proteção",
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1
+                    )
+                    Text(
+                        "Orientação passo a passo",
+                        color = GuardianMuted,
+                        fontSize = 11.sp,
+                        maxLines = 1
+                    )
                 }
-                Icon(Icons.Default.Security, null, tint = Color(0xFFC9A45C))
+                Icon(
+                    Icons.Default.Security,
+                    contentDescription = "Proteção XFLUX",
+                    tint = GuardianGold,
+                    modifier = Modifier.size(25.dp)
+                )
             }
         }
-        Text("CONVERSA COM O GUARDIÃO", color = Color(0xFFC9A45C), fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 6.dp)) {
+
+        Text(
+            "CONVERSA COM O GUARDIÃO",
+            color = GuardianMint,
+            fontWeight = FontWeight.Bold,
+            fontSize = 11.sp,
+            modifier = Modifier.padding(start = 3.dp, top = 2.dp)
+        )
+
+        LazyColumn(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(vertical = 4.dp)
+        ) {
             items(messages) { msg ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = if (msg.fromUser) Arrangement.End else Arrangement.Start) {
-                    Surface(color = if (msg.fromUser) Color(0xFF17483F) else Color(0xFF151D27), shape = RoundedCornerShape(16.dp), modifier = Modifier.widthIn(max = 310.dp)) {
-                        Text(msg.text, color = Color.White, modifier = Modifier.padding(12.dp), fontSize = 13.sp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = if (msg.fromUser) Arrangement.End else Arrangement.Start
+                ) {
+                    Surface(
+                        color = if (msg.fromUser) Color(0xFF123C55) else GuardianPanel,
+                        shape = RoundedCornerShape(
+                            topStart = 16.dp,
+                            topEnd = 16.dp,
+                            bottomEnd = if (msg.fromUser) 4.dp else 16.dp,
+                            bottomStart = if (msg.fromUser) 16.dp else 4.dp
+                        ),
+                        modifier = Modifier.widthIn(max = 300.dp)
+                    ) {
+                        Text(
+                            msg.text,
+                            color = Color.White,
+                            modifier = Modifier.padding(12.dp),
+                            fontSize = 12.sp
+                        )
                     }
                 }
             }
         }
-        Text("ATALHOS", color = Color(0xFFC9A45C), fontWeight = FontWeight.Bold, fontSize = 11.sp)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedButton(onClick = onOpenProtection, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) { Text("Proteção", fontSize = 11.sp) }
-            OutlinedButton(onClick = onOpenAllowed, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) { Text("Permitidos", fontSize = 11.sp) }
-            OutlinedButton(onClick = onOpenBlocked, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) { Text("Bloqueados", fontSize = 11.sp) }
+
+        Text(
+            "ATALHOS RÁPIDOS",
+            color = GuardianGold,
+            fontWeight = FontWeight.Bold,
+            fontSize = 10.sp,
+            modifier = Modifier.padding(start = 3.dp)
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            OutlinedButton(
+                onClick = onOpenProtection,
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+            ) { Text("Proteção", fontSize = 10.sp, maxLines = 1) }
+            OutlinedButton(
+                onClick = onOpenAllowed,
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+            ) { Text("Permitidos", fontSize = 10.sp, maxLines = 1) }
+            OutlinedButton(
+                onClick = onOpenBlocked,
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+            ) { Text("Bloqueados", fontSize = 10.sp, maxLines = 1) }
         }
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedTextField(value = input, onValueChange = { input = it }, modifier = Modifier.weight(1f), placeholder = { Text("Digite sua dúvida...") }, singleLine = true, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences), shape = RoundedCornerShape(18.dp))
-            IconButton(onClick = {
-                val q = input.trim()
-                if (q.isNotEmpty()) {
-                    messages.add(SamuraiMessage(q, true))
-                    messages.add(SamuraiMessage(answer(q), false))
-                    input = ""
-                }
-            }, enabled = input.isNotBlank()) {
-                Icon(Icons.Default.Send, "Enviar pergunta", tint = Color(0xFF22D3B0))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedTextField(
+                value = input,
+                onValueChange = { input = it },
+                modifier = Modifier.weight(1f),
+                placeholder = { Text("Digite sua dúvida...", fontSize = 12.sp) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                shape = RoundedCornerShape(16.dp)
+            )
+            IconButton(
+                onClick = {
+                    val question = input.trim()
+                    if (question.isNotEmpty()) {
+                        messages.add(SamuraiMessage(question, true))
+                        messages.add(SamuraiMessage(answer(question), false))
+                        input = ""
+                    }
+                },
+                enabled = input.isNotBlank()
+            ) {
+                Icon(Icons.Default.Send, "Enviar pergunta", tint = GuardianMint)
             }
         }
-        Text("O Guardião orienta. As configurações do WhatsApp são alteradas por você no próprio aplicativo.", color = Color(0xFF8493A3), fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
+
+        Text(
+            "O Guardião orienta. As alterações de privacidade são feitas por você no próprio WhatsApp.",
+            color = GuardianMuted,
+            fontSize = 9.sp,
+            lineHeight = 12.sp,
+            modifier = Modifier.padding(horizontal = 3.dp)
+        )
     }
 }
