@@ -4,21 +4,10 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#22D3B0"
-        android:pathData="M54,10 L87,23 L84,58 C82,78 68,92 54,99 C40,92 26,78 24,58 L21,23 Z" />
-    <path
-        android:fillColor="#061D24"
-        android:pathData="M54,20 L77,29 L75,57 C73,72 63,83 54,89 C45,83 35,72 33,57 L31,29 Z" />
-    <!-- XFLUX mark: two clean crossed ribbons -->
-    <path
-        android:strokeColor="#22D3B0"
-        android:strokeWidth="8"
-        android:strokeLineCap="round"
-        android:pathData="M40,39 L68,69" />
-    <path
-        android:strokeColor="#3B82F6"
-        android:strokeWidth="8"
-        android:strokeLineCap="round"
-        android:pathData="M68,39 L40,69" />
+    <path android:strokeColor="#20D6B4" android:strokeWidth="14"
+        android:strokeLineCap="round" android:pathData="M27,27 L81,81" />
+    <path android:strokeColor="#4C8DFF" android:strokeWidth="14"
+        android:strokeLineCap="round" android:pathData="M81,27 L27,81" />
+    <path android:strokeColor="#D8FFF7" android:strokeAlpha="0.22" android:strokeWidth="3"
+        android:strokeLineCap="round" android:pathData="M27,27 L81,81 M81,27 L27,81" />
 </vector>
