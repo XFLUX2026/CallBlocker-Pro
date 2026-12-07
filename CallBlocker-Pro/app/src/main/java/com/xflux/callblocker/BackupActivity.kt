@@ -111,7 +111,7 @@ class BackupActivity : ComponentActivity() {
                             working = true
                             status = "Sincronizando com a nuvem..."
                             try {
-                                val count = CloudBackupManager.sync(this@BackupActivity) ?: error("Conecte primeiro um arquivo do Google Drive.")
+                                val count = CloudBackupManager.sync(this@BackupActivity) ?: error("Conecte primeiro um arquivo de backup na nuvem.")
                                 status = "Sincronização concluída. $count registros do histórico salvos."
                             } catch (error: Exception) {
                                 status = "Falha na sincronização: ${error.localizedMessage ?: "erro desconhecido"}"
@@ -135,7 +135,7 @@ class BackupActivity : ComponentActivity() {
                     if (working) LinearProgressIndicator(Modifier.fillMaxWidth())
                     Text(status, color = BackupMuted, modifier = Modifier.padding(top = 10.dp))
                     Spacer(Modifier.height(8.dp))
-                    Text("Depois de reinstalar o app, escolha Restaurar do Google Drive e selecione o arquivo salvo. A permissão de acesso ao arquivo precisa ser concedida novamente após a reinstalação.",
+                    Text("Depois de reinstalar o app, escolha Restaurar da nuvem e selecione o arquivo salvo. A permissão de acesso ao arquivo precisa ser concedida novamente após a reinstalação. As alterações são colocadas em uma fila de sincronização em segundo plano, que continua mesmo se você fechar a tela.",
                         color = BackupMuted, style = MaterialTheme.typography.bodySmall)
                 }
 
