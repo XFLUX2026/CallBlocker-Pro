@@ -231,6 +231,7 @@ fun SamuraiAssistantScreen(
                 Icon(Icons.Default.Security, null, tint = Color(0xFFC9A45C))
             }
         }
+        GuardianSetupPanel(context = context, onOpenProtection = onOpenProtection, onOpenAllowed = onOpenAllowed, onOpenBlocked = onOpenBlocked)
         Text("CONVERSA COM O GUARDIÃO", color = Color(0xFFC9A45C), fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth(),
@@ -307,5 +308,93 @@ fun SamuraiAssistantScreen(
             "O Guardião orienta. Ele não altera configurações do WhatsApp por você.",
             color = Color(0xFF8493A3), fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp)
         )
+    }
+}
+
+
+@Composable
+private fun GuardianSetupPanel(
+    context: Context,
+    onOpenProtection: () -> Unit,
+    onOpenAllowed: () -> Unit,
+    onOpenBlocked: () -> Unit
+) {
+    var completed by remember {
+        mutableStateOf(context.getSharedPreferences("guardian_onboarding", Context.MODE_PRIVATE)
+            .getBoolean("completed", false))
+    }
+    var refresh by remember { mutableIntStateOf(0) }
+    val protectionEnabled = remember(refresh) { ProtectionSettings.isEnabled(context) }
+    val allowedCount = remember(refresh) { AllowList.manual(context).size }
+    val blockedCount = remember(refresh) { BlockList.all(context).size }
+    val dddCount = remember(refresh) { DddAllowList.all(context).size }
+    val contactsGranted = remember(refresh) {
+        context.checkSelfPermission(android.Manifest.permission.READ_CONTACTS) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF101A24)),
+        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 8.dp)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Text(if (completed) "SEU PAINEL DE CONFIGURAÇÃO" else "BEM-VINDO AO XFLUX",
+                color = Color(0xFFC9A45C), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+            Text(
+                if (completed) "Confira o que já está configurado. Você pode alterar tudo quando quiser."
+                else "Vamos preparar sua proteção? Toque em cada opção para configurar. No final, o Guardião fará um resumo.",
+                color = Color.White, fontSize = 12.sp
+            )
+            GuardianSetupRow("Proteção de chamadas",
+                if (protectionEnabled) "Ativação local ligada — confirme também a função de filtro de chamadas do Android."
+                else "Ainda desativada", protectionEnabled, "Abrir", onOpenProtection)
+            GuardianSetupRow("Contatos permitidos",
+                if (contactsGranted) "Acesso aos contatos autorizado; ${allowedCount} número(s) manual(is)."
+                else "Acesso aos contatos não autorizado; ${allowedCount} número(s) manual(is).",
+                contactsGranted || allowedCount > 0, "Configurar", onOpenAllowed)
+            GuardianSetupRow("Números bloqueados", "${blockedCount} número(s) bloqueado(s) manualmente.",
+                blockedCount > 0, "Configurar", onOpenBlocked)
+            GuardianSetupRow("Liberação por DDD",
+                if (dddCount > 0) "${dddCount} DDD(s) liberado(s)." else "Nenhum DDD liberado ainda.",
+                dddCount > 0, "Configurar", onOpenAllowed)
+            OutlinedButton(onClick = {
+                completed = true
+                context.getSharedPreferences("guardian_onboarding", Context.MODE_PRIVATE)
+                    .edit().putBoolean("completed", true).apply()
+                refresh++
+            }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.CheckCircle, null)
+                Spacer(Modifier.width(7.dp))
+                Text(if (completed) "Atualizar meu resumo" else "Concluir e ver meu resumo")
+            }
+            if (completed) {
+                Text("O Guardião básico está disponível sem IA. Para conversas inteligentes e orientações mais amplas, use a engrenagem e escolha ativar a IA opcional.",
+                    color = Color(0xFF22D3B0), fontSize = 11.sp)
+                TextButton(onClick = {
+                    completed = false
+                    context.getSharedPreferences("guardian_onboarding", Context.MODE_PRIVATE)
+                        .edit().putBoolean("completed", false).apply()
+                }) { Text("Refazer configuração guiada") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GuardianSetupRow(
+    title: String,
+    detail: String,
+    done: Boolean,
+    action: String,
+    onClick: () -> Unit
+) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Icon(if (done) Icons.Default.CheckCircle else Icons.Default.Info, contentDescription = null,
+            tint = if (done) Color(0xFF22D3B0) else Color(0xFFC9A45C))
+        Column(Modifier.weight(1f).padding(horizontal = 9.dp)) {
+            Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+            Text(detail, color = Color(0xFFB5C0CC), fontSize = 10.sp)
+        }
+        TextButton(onClick = onClick) { Text(action, fontSize = 11.sp) }
     }
 }
