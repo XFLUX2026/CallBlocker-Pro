@@ -11,3 +11,8 @@ Aplicativo Android nativo em Kotlin e Jetpack Compose para filtragem de chamadas
 - O usuário precisa definir o app como filtro de chamadas nas configurações de função do Android.
 
 O histórico legado é importado uma única vez na primeira abertura da versão com Room. O comportamento precisa ser validado em aparelho real.
+
+
+## Guardião XFLUX
+
+A versão em desenvolvimento inclui uma área de assistente guiado para orientar o usuário sobre as proteções do aplicativo e as configurações de privacidade do WhatsApp. As respostas iniciais funcionam localmente e não substituem as configurações oficiais do WhatsApp.
