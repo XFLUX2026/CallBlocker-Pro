@@ -15,10 +15,12 @@ object AllowList {
         if (clean.isBlank()) return
         context.getSharedPreferences(PREF, 0).edit()
             .putStringSet("numbers", (manual(context) + clean).toMutableSet()).apply()
+        CloudBackupManager.requestSync(context)
     }
     fun remove(context: Context, number: String) {
         context.getSharedPreferences(PREF, 0).edit()
             .putStringSet("numbers", (manual(context) - normalize(number)).toMutableSet()).apply()
+        CloudBackupManager.requestSync(context)
     }
     fun isAllowed(context: Context, raw: String): Boolean {
         if (raw.isBlank()) return false
@@ -45,11 +47,13 @@ object BlockList {
         if (clean.isBlank()) return
         context.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
             .putStringSet("numbers", (all(context) + clean).toMutableSet()).apply()
+        CloudBackupManager.requestSync(context)
     }
     fun remove(context: Context, number: String) {
         val clean = AllowList.normalize(number)
         context.getSharedPreferences(PREF, Context.MODE_PRIVATE).edit()
             .putStringSet("numbers", (all(context) - clean).toMutableSet()).apply()
+        CloudBackupManager.requestSync(context)
     }
     fun contains(context: Context, raw: String): Boolean =
         raw.isNotBlank() && all(context).any { android.telephony.PhoneNumberUtils.compare(it, raw) }
