@@ -141,6 +141,12 @@ object BackupManager {
             decoded.getOrPut("manual_block_list") { mutableMapOf() }["numbers"] =
                 (BlockList.all(context) + blockValues).toSet()
         }
+        val dddValues = decoded["allowed_ddd_settings"]?.get("codes") as? Set<String>
+        if (dddValues != null) {
+            val currentDdds = DddAllowList.all(context)
+            decoded.getOrPut("allowed_ddd_settings") { mutableMapOf() }["codes"] =
+                (currentDdds + dddValues).toSet()
+        }
 
         decoded.forEach { (fileName, values) ->
             val editor = context.getSharedPreferences(fileName, Context.MODE_PRIVATE).edit()
