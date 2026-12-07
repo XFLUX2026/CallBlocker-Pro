@@ -143,6 +143,9 @@ object BackupManager {
         }
         val dddValues = decoded["allowed_ddd_settings"]?.get("codes") as? Set<String>
         if (dddValues != null) {
+            require(dddValues.all { it.length == 2 && it.all(Char::isDigit) }) {
+                "O backup contém um DDD inválido."
+            }
             val currentDdds = DddAllowList.all(context)
             decoded.getOrPut("allowed_ddd_settings") { mutableMapOf() }["codes"] =
                 (currentDdds + dddValues).toSet()
