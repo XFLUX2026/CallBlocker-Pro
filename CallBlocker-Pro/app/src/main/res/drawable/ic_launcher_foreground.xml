@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#22D3B0"
+        android:pathData="M54,10 L87,23 L84,58 C82,78 68,92 54,99 C40,92 26,78 24,58 L21,23 Z" />
+    <path
+        android:fillColor="#061D24"
+        android:pathData="M54,20 L77,29 L75,57 C73,72 63,83 54,89 C45,83 35,72 33,57 L31,29 Z" />
+    <!-- XFLUX mark: two clean crossed ribbons -->
+    <path
+        android:strokeColor="#22D3B0"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:pathData="M40,39 L68,69" />
+    <path
+        android:strokeColor="#3B82F6"
+        android:strokeWidth="8"
+        android:strokeLineCap="round"
+        android:pathData="M68,39 L40,69" />
+</vector>
