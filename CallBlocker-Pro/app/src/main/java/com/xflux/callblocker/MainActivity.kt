@@ -7,6 +7,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -70,6 +71,10 @@ class MainActivity : ComponentActivity() {
         var blockedCount by remember { mutableIntStateOf(0) }
         val scope = rememberCoroutineScope()
         val drawerState = rememberDrawerState(DrawerValue.Closed)
+        BackHandler(enabled = selectedTab != 0) {
+            selectedTab = 0
+            scope.launch { drawerState.close() }
+        }
         val historyDao = remember { AppDb.get(this@MainActivity).blockedDao() }
         val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             roleGranted = roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
@@ -128,8 +133,14 @@ class MainActivity : ComponentActivity() {
             Scaffold(containerColor = Navy) { padding ->
                 Column(Modifier.fillMaxSize().background(Navy).padding(padding).padding(horizontal = 18.dp, vertical = 14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
-                            Icon(Icons.Default.Menu, "Abrir menu", tint = Cyan, modifier = Modifier.size(30.dp))
+                        if (selectedTab == 0) {
+                            IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                                Icon(Icons.Default.Menu, "Abrir menu", tint = Cyan, modifier = Modifier.size(30.dp))
+                            }
+                        } else {
+                            IconButton(onClick = { selectedTab = 0; scope.launch { drawerState.close() } }) {
+                                Icon(Icons.Default.ArrowBack, "Voltar ao painel principal", tint = Cyan, modifier = Modifier.size(30.dp))
+                            }
                         }
                         XfluxLogoMark(Modifier.size(42.dp))
                         Text("XFLUX", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black,
