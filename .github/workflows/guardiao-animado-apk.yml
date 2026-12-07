@@ -1,0 +1,38 @@
+name: CallBlocker Pro — Guardião Animado APK
+
+on:
+  push:
+    branches:
+      - "feature/guardiao-animado-identidade-azul-bebe"
+    paths:
+      - "CallBlocker-Pro/**"
+      - ".github/workflows/guardiao-animado-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build optimized release APK
+        run: gradle -p CallBlocker-Pro --no-daemon :app:assembleRelease
+      - name: Upload release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CallBlockerPro-Guardian-Animated
+          path: CallBlocker-Pro/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
