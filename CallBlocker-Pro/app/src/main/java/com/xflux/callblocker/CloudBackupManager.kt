@@ -30,7 +30,7 @@ object CloudBackupManager {
         val requiredFlags = Intent.FLAG_GRANT_READ_URI_PERMISSION or
             Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         val flags = grantFlags and requiredFlags
-        require(flags and requiredFlags == requiredFlags) {
+        require((flags and requiredFlags) == requiredFlags) {
             "O provedor não concedeu permissão de leitura e gravação para manter o backup automático."
         }
         try {
