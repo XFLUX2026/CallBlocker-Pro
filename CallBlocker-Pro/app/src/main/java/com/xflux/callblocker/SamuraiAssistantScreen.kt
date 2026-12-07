@@ -1,5 +1,12 @@
 package com.xflux.callblocker
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.Image
@@ -17,6 +24,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -38,6 +46,31 @@ fun SamuraiAssistantScreen(
         ))
     }
     var input by remember { mutableStateOf("") }
+    var entered by remember { mutableStateOf(false) }
+    var responsePulse by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) { entered = true }
+    val entranceScale by animateFloatAsState(
+        targetValue = if (entered) 1f else 0.72f,
+        animationSpec = tween(700, easing = FastOutSlowInEasing),
+        label = "guardianEntrance"
+    )
+    val entranceAlpha by animateFloatAsState(
+        targetValue = if (entered) 1f else 0f,
+        animationSpec = tween(650),
+        label = "guardianFade"
+    )
+    val idleMotion = rememberInfiniteTransition(label = "guardianIdle")
+    val breathing by idleMotion.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1900, easing = FastOutSlowInEasing), repeatMode = RepeatMode.Reverse),
+        label = "guardianBreathing"
+    )
+    val responseScale by animateFloatAsState(
+        targetValue = if (responsePulse % 2 == 0) 1f else 1.10f,
+        animationSpec = tween(260, easing = FastOutSlowInEasing),
+        label = "guardianResponse"
+    )
 
     fun answer(question: String): String {
         val q = question.lowercase()
@@ -69,7 +102,15 @@ fun SamuraiAssistantScreen(
                 Image(
                     painter = painterResource(R.drawable.samurai_guardian),
                     contentDescription = "Guardião Samurai XFLUX",
-                    modifier = Modifier.size(82.dp)
+                    modifier = Modifier
+                        .size(94.dp)
+                        .graphicsLayer {
+                            alpha = entranceAlpha
+                            scaleX = entranceScale * responseScale
+                            scaleY = entranceScale * responseScale * (1f + breathing * 0.018f)
+                            translationY = (1f - entranceScale) * 24f - breathing * 2.5f
+                            rotationZ = if (responsePulse % 2 == 0) 0f else -2.5f
+                        }
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -104,6 +145,7 @@ fun SamuraiAssistantScreen(
                 if (q.isNotEmpty()) {
                     messages.add(SamuraiMessage(q, true))
                     messages.add(SamuraiMessage(answer(q), false))
+                    responsePulse++
                     input = ""
                 }
             }, enabled = input.isNotBlank()) {

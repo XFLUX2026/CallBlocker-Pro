@@ -43,6 +43,7 @@ import kotlinx.coroutines.launch
 private val Navy = Color(0xFF080C12)
 private val Panel = Color(0xFF151D27)
 private val Mint = Color(0xFF22D3B0)
+private val XfluxBlue = Color(0xFF9CCBFF)
 private val Lime = Color(0xFF22D3B0)
 private val Muted = Color(0xFFB5C0CC)
 private val Danger = Color(0xFFFF817D)
@@ -297,14 +298,14 @@ private fun XfluxLogoMark(modifier: Modifier = Modifier) {
         val oppositeStart = Offset(size.width - inset, inset)
         val oppositeEnd = Offset(inset, size.height - inset)
         drawLine(
-            color = Mint,
+            color = XfluxBlue,
             start = start,
             end = end,
             strokeWidth = size.minDimension * 0.17f,
             cap = StrokeCap.Round
         )
         drawLine(
-            color = Color(0xFF3B82F6),
+            color = XfluxBlue,
             start = oppositeStart,
             end = oppositeEnd,
             strokeWidth = size.minDimension * 0.17f,
