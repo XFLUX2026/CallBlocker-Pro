@@ -97,14 +97,14 @@ fun SamuraiAssistantScreen(
         }
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF030811)).padding(14.dp)) {
+    Column(Modifier.fillMaxSize().widthIn(max = 560.dp).background(Color(0xFF030811)).padding(horizontal = 12.dp, vertical = 10.dp)) {
         Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF061321)), shape = RoundedCornerShape(22.dp)) {
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Image(
                     painter = painterResource(R.drawable.samurai_guardian),
                     contentDescription = "Guardião Samurai XFLUX",
                     modifier = Modifier
-                        .size(94.dp)
+                        .size(76.dp)
                         .graphicsLayer {
                             alpha = entranceAlpha
                             scaleX = entranceScale * responseScale
@@ -119,10 +119,10 @@ fun SamuraiAssistantScreen(
                     Text("Assistente de proteção", color = Color.White, fontWeight = FontWeight.Bold, fontSize = adaptiveSp(17))
                     Text("Orientação passo a passo", color = Color(0xFFB5C0CC), fontSize = adaptiveSp(12))
                 }
-                Icon(Icons.Default.Security, null, tint = Color(0xFFD9AC55))
+                Icon(Icons.Default.Security, null, tint = Color(0xFF00DFFF))
             }
         }
-        Text("CONVERSA COM O GUARDIÃO", color = Color(0xFFC9A45C), fontWeight = FontWeight.Bold, fontSize = adaptiveSp(12), modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
+        Text("CONVERSA COM O GUARDIÃO", color = Color(0xFF00DFFF), fontWeight = FontWeight.Bold, fontSize = adaptiveSp(12), modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 6.dp)) {
             items(messages) { msg ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = if (msg.fromUser) Arrangement.End else Arrangement.Start) {
