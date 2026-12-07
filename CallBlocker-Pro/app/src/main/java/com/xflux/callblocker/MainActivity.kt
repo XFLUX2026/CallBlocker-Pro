@@ -248,6 +248,7 @@ class MainActivity : ComponentActivity() {
                         else -> {
                             HistoryScreen(dao = historyDao, onChanged = {
                                 refresh++
+                                CloudBackupManager.requestSync(this@MainActivity)
                                 scope.launch { blockedCount = historyDao.count() }
                             }, onAllowNumber = {
                                 AllowList.add(this@MainActivity, it)
