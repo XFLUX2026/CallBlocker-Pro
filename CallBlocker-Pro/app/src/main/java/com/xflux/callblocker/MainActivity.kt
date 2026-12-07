@@ -42,10 +42,11 @@ import kotlinx.coroutines.launch
 
 private val Navy = Color(0xFF080C12)
 private val Panel = Color(0xFF151D27)
-private val Mint = Color(0xFF22D3B0)
-private val XfluxBlue = Color(0xFF9CCBFF)
-private val Lime = Color(0xFF22D3B0)
-private val Muted = Color(0xFFB5C0CC)
+private val Mint = Color(0xFF00DDF5)
+private val XfluxBlue = Color(0xFF168BFF)
+private val Lime = Color(0xFF00DDF5)
+private val Muted = Color(0xFFB9C8D9)
+private val Cyan = Color(0xFF00E5FF)
 private val Danger = Color(0xFFFF817D)
 
 class MainActivity : ComponentActivity() {
@@ -68,6 +69,7 @@ class MainActivity : ComponentActivity() {
         var refresh by remember { mutableIntStateOf(0) }
         var blockedCount by remember { mutableIntStateOf(0) }
         val scope = rememberCoroutineScope()
+        val drawerState = rememberDrawerState(DrawerValue.Closed)
         val historyDao = remember { AppDb.get(this@MainActivity).blockedDao() }
         val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
             roleGranted = roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
@@ -93,74 +95,64 @@ class MainActivity : ComponentActivity() {
         }
 
         MaterialTheme(colorScheme = darkColorScheme(primary = Mint, background = Navy, surface = Panel, onSurface = Color.White)) {
-            Scaffold(containerColor = Navy, bottomBar = {
-                NavigationBar(containerColor = Panel) {
-                    NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, { Icon(Icons.Default.Shield, null) }, label = { Text("Proteção") })
-                    NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, { Icon(Icons.Default.CheckCircle, null) }, label = { Text("Permitidos") })
-                    NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, { Icon(Icons.Default.Block, null) }, label = { Text("Bloqueados") })
-                    NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, { Icon(Icons.Default.History, null) }, label = { Text("Histórico") })
-                    NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, { Icon(Icons.Default.Security, null) }, label = { Text("Assistente") })
-                }
-            }) { padding ->
-                Column(Modifier.fillMaxSize().background(Navy).padding(padding).padding(horizontal = 18.dp, vertical = 14.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        XfluxLogoMark(Modifier.size(42.dp))
-                        Spacer(Modifier.width(10.dp))
-                        Column {
-                            Text("XFLUX", color = Mint, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
-                            Text("CallBlocker Pro", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                            Text("Sua linha, suas regras.", color = Muted, fontSize = 12.sp)
-                        }
+            ModalNavigationDrawer(drawerState = drawerState, drawerContent = {
+                ModalDrawerSheet(drawerContainerColor = Panel) {
+                    Text("XFLUX", color = Cyan, fontSize = 23.sp, fontWeight = FontWeight.Black,
+                        letterSpacing = 3.sp, modifier = Modifier.padding(22.dp))
+                    listOf(
+                        Triple(0, "Painel de proteção", Icons.Default.Shield),
+                        Triple(1, "Meus contatos / Permitidos", Icons.Default.Contacts),
+                        Triple(2, "Bloqueio personalizado", Icons.Default.Block),
+                        Triple(3, "Histórico", Icons.Default.History),
+                        Triple(4, "Guardião XFLUX", Icons.Default.Security)
+                    ).forEach { (tab, label, icon) ->
+                        NavigationDrawerItem(
+                            label = { Text(label) }, selected = selectedTab == tab,
+                            icon = { Icon(icon, null, tint = if (selectedTab == tab) Cyan else Muted) },
+                            onClick = { selectedTab = tab; scope.launch { drawerState.close() } },
+                            modifier = Modifier.padding(horizontal = 10.dp),
+                            colors = NavigationDrawerItemDefaults.colors(
+                                selectedContainerColor = Color(0xFF10334A),
+                                selectedTextColor = Color.White,
+                                unselectedTextColor = Muted
+                            )
+                        )
                     }
-                    TextButton(onClick = { startActivity(android.content.Intent(this@MainActivity, BackupActivity::class.java)) }) {
-                        Icon(Icons.Default.Save, null); Spacer(Modifier.width(6.dp)); Text("Backup e restauração")
+                    HorizontalDivider(color = Color(0xFF16445A), modifier = Modifier.padding(vertical = 12.dp))
+                    NavigationDrawerItem(label = { Text("Backup e restauração") }, selected = false,
+                        icon = { Icon(Icons.Default.CloudUpload, null, tint = Cyan) },
+                        onClick = { scope.launch { drawerState.close() }; startActivity(android.content.Intent(this@MainActivity, BackupActivity::class.java)) },
+                        modifier = Modifier.padding(horizontal = 10.dp))
+                }
+            }) {
+            Scaffold(containerColor = Navy) { padding ->
+                Column(Modifier.fillMaxSize().background(Navy).padding(padding).padding(horizontal = 18.dp, vertical = 14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                            Icon(Icons.Default.Menu, "Abrir menu", tint = Cyan, modifier = Modifier.size(30.dp))
+                        }
+                        XfluxLogoMark(Modifier.size(42.dp))
+                        Text("XFLUX", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black,
+                            letterSpacing = 2.sp, modifier = Modifier.padding(start = 9.dp).weight(1f))
+                        IconButton(onClick = { startActivity(android.content.Intent(this@MainActivity, BackupActivity::class.java)) }) {
+                            Icon(Icons.Default.Settings, "Configurações", tint = Cyan, modifier = Modifier.size(28.dp))
+                        }
                     }
                     Spacer(Modifier.height(14.dp))
                     when (selectedTab) {
                         0 -> {
-                            Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(28.dp), modifier = Modifier.fillMaxWidth()) {
-                                Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                    RadarShield(active = active, modifier = Modifier.size(176.dp))
-                                    Text(if (active) "PROTEÇÃO ATIVADA" else "PROTEÇÃO DESATIVADA",
-                                        color = if (active) Lime else Danger, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                                    Text(
-                                        if (active) "Seu aparelho está protegido contra chamadas indesejadas."
-                                        else "Filtro pausado. Nenhuma chamada será bloqueada pelo aplicativo.",
-                                        color = if (active) Muted else Danger,
-                                        fontSize = 12.sp
-                                    )
-                                    Spacer(Modifier.height(12.dp))
-                                    Button(onClick = {
-                                        if (active) {
-                                            ProtectionSettings.setEnabled(this@MainActivity, false)
-                                            protectionEnabled = false
-                                        } else if (!roleGranted) {
-                                            roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
-                                        } else {
-                                            ProtectionSettings.setEnabled(this@MainActivity, true)
-                                            protectionEnabled = true
-                                        }
-                                    }, modifier = Modifier.fillMaxWidth()) {
-                                        Icon(if (active) Icons.Default.PowerSettingsNew else Icons.Default.Shield, null)
-                                        Spacer(Modifier.width(8.dp))
-                                        Text(if (active) "Desativar proteção" else "Ativar proteção")
-                                    }
-                                    Text("$blockedCount chamadas bloqueadas", color = Lime, modifier = Modifier.padding(top = 10.dp))
-                                }
-                            }
-                            Spacer(Modifier.height(16.dp))
-                            Text("CENTRAL DE PROTEÇÃO", color = Mint, fontWeight = FontWeight.Bold)
-                            InfoRow(Icons.Default.CheckCircle, "Permitidos", "Seus contatos e números liberados.", Lime)
-                            InfoRow(Icons.Default.Block, "Bloqueio personalizado", "Números que você escolher são barrados primeiro.", Danger)
-                            InfoRow(Icons.Default.Security, "Filtro automático", "Outros números não autorizados são rejeitados.", Mint)
-                            Spacer(Modifier.weight(1f))
-                            if (!hasContactsPermission) {
-                                OutlinedButton(onClick = { contactsLauncher.launch(Manifest.permission.READ_CONTACTS) }, modifier = Modifier.fillMaxWidth()) {
-                                    Icon(Icons.Default.Contacts, null); Spacer(Modifier.width(8.dp)); Text("Autorizar leitura dos contatos")
-                                }
-                            }
-                            Text("O Android precisa manter o CallBlocker Pro como filtro de chamadas para a proteção funcionar.",
-                                color = Muted, fontSize = 11.sp)
+                            CallBlockerDashboard(active, blockedCount,
+                                onToggleProtection = {
+                                    if (active) { ProtectionSettings.setEnabled(this@MainActivity, false); protectionEnabled = false }
+                                    else if (!roleGranted) roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING))
+                                    else { ProtectionSettings.setEnabled(this@MainActivity, true); protectionEnabled = true }
+                                },
+                                onUnknownCalls = { selectedTab = 2 },
+                                onContacts = { selectedTab = 1 },
+                                onDdd = { selectedTab = 1 },
+                                onHistory = { selectedTab = 3 },
+                                onAssistant = { selectedTab = 4 }
+                            )
                         }
                         1 -> {
                             Text("NÚMEROS PERMITIDOS", color = Mint, fontWeight = FontWeight.Bold)
@@ -263,6 +255,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+            }
             }
         }
     }
