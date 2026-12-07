@@ -28,6 +28,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -61,9 +62,9 @@ fun CallBlockerDashboard(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("CallBlocker ", color = Color.White, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold)
-            Text("Pro", color = TechBlue, fontSize = 29.sp, fontWeight = FontWeight.ExtraBold)
-            Text("Sua linha, suas regras.", color = TechMuted, fontSize = 15.sp)
+            Text("CallBlocker ", color = Color.White, fontSize = adaptiveSp(29), fontWeight = FontWeight.ExtraBold)
+            Text("Pro", color = TechBlue, fontSize = adaptiveSp(29), fontWeight = FontWeight.ExtraBold)
+            Text("Sua linha, suas regras.", color = TechMuted, fontSize = adaptiveSp(15))
         }
         Card(
             modifier = Modifier.fillMaxWidth().border(1.dp, TechCyan.copy(alpha = .75f), RoundedCornerShape(25.dp)),
@@ -75,16 +76,16 @@ fun CallBlockerDashboard(
                     AnimatedXFluxRadar(active, Modifier.size(156.dp))
                 }
                 Column(Modifier.weight(1.08f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("GUARDIÃO", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                    Text("XFLUX", color = TechCyan, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    Text("GUARDIÃO", color = Color.White, fontSize = adaptiveSp(20), fontWeight = FontWeight.Black)
+                    Text("XFLUX", color = TechCyan, fontSize = adaptiveSp(20), fontWeight = FontWeight.Black)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Shield, null, tint = TechCyan, modifier = Modifier.size(29.dp))
                         Spacer(Modifier.width(7.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("Proteção", color = Color.White, fontSize = 13.sp)
+                            Text("Proteção", color = Color.White, fontSize = adaptiveSp(13))
                             Text(if (active) "ATIVADA" else "DESATIVADA",
                                 color = if (active) TechCyan else Color(0xFFFF7777),
-                                fontWeight = FontWeight.Black, fontSize = 17.sp)
+                                fontWeight = FontWeight.Black, fontSize = adaptiveSp(17))
                         }
                         Switch(checked = active, onCheckedChange = { onToggleProtection() },
                             colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = TechBlue,
@@ -93,22 +94,22 @@ fun CallBlockerDashboard(
                     HorizontalDivider(color = TechCyan.copy(alpha = .45f))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Block, null, tint = TechCyan)
-                        Text("Chamadas bloqueadas", color = Color.White, fontSize = 11.sp, modifier = Modifier.weight(1f).padding(start = 7.dp))
-                        Text("$blockedCount", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Text("Chamadas bloqueadas", color = Color.White, fontSize = adaptiveSp(11), modifier = Modifier.weight(1f).padding(start = 7.dp))
+                        Text("$blockedCount", color = Color.White, fontSize = adaptiveSp(20), fontWeight = FontWeight.Bold)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.Security, null, tint = TechCyan)
-                        Text("Último bloqueio", color = Color.White, fontSize = 11.sp, modifier = Modifier.weight(1f).padding(start = 7.dp))
+                        Text("Último bloqueio", color = Color.White, fontSize = adaptiveSp(11), modifier = Modifier.weight(1f).padding(start = 7.dp))
                         Text("--", color = Color.White, fontWeight = FontWeight.Bold)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Default.History, null, tint = TechCyan)
-                        Text("Orientação passo a passo", color = Color.White, fontSize = 11.sp, modifier = Modifier.padding(start = 7.dp))
+                        Text("Orientação passo a passo", color = Color.White, fontSize = adaptiveSp(11), modifier = Modifier.padding(start = 7.dp))
                     }
                 }
             }
         }
-        Text("COMO POSSO AJUDAR?", color = TechCyan, fontSize = 20.sp, fontWeight = FontWeight.Black,
+        Text("COMO POSSO AJUDAR?", color = TechCyan, fontSize = adaptiveSp(20), fontWeight = FontWeight.Black,
             modifier = Modifier.padding(start = 4.dp, top = 3.dp))
         DashboardAction("Chamadas desconhecidas", Icons.Default.Block, onUnknownCalls)
         DashboardAction("Meus Contatos", Icons.Default.People, onContacts)
@@ -124,14 +125,14 @@ fun CallBlockerDashboard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Converse com o Guardião", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text("Escreva sua dúvida e receba orientação passo a passo.", color = TechMuted, fontSize = 12.sp)
-                Text("TOQUE PARA COMEÇAR  ›", color = TechCyan, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                Text("Converse com o Guardião", color = Color.White, fontWeight = FontWeight.Bold, fontSize = adaptiveSp(16))
+                Text("Escreva sua dúvida e receba orientação passo a passo.", color = TechMuted, fontSize = adaptiveSp(12))
+                Text("TOQUE PARA COMEÇAR  ›", color = TechCyan, fontWeight = FontWeight.Bold, fontSize = adaptiveSp(11))
             }
             Image(painterResource(R.drawable.samurai_guardian), "Guardião XFLUX",
                 Modifier.size(118.dp).align(Alignment.Bottom))
         }
-        Text("XFLUX  •  PROTEÇÃO INTELIGENTE", color = TechMuted, fontSize = 11.sp,
+        Text("XFLUX  •  PROTEÇÃO INTELIGENTE", color = TechMuted, fontSize = adaptiveSp(11),
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp))
     }
 }
@@ -146,7 +147,7 @@ private fun DashboardAction(label: String, icon: androidx.compose.ui.graphics.ve
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, null, tint = TechCyan, modifier = Modifier.size(31.dp))
-        Text(label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+        Text(label, color = Color.White, fontSize = adaptiveSp(16), fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f).padding(start = 15.dp))
         Icon(Icons.Default.ChevronRight, null, tint = TechCyan, modifier = Modifier.size(30.dp))
     }
@@ -190,3 +191,7 @@ private fun AnimatedXFluxRadar(active: Boolean, modifier: Modifier = Modifier) {
         }
     }
 }
+
+
+@Composable
+private fun adaptiveSp(size: Int) = (size * (LocalDensity.current.fontScale.coerceAtMost(1.15f) / LocalDensity.current.fontScale)).sp

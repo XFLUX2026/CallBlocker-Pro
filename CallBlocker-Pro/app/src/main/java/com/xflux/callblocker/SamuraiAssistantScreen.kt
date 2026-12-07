@@ -23,6 +23,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -115,27 +116,27 @@ fun SamuraiAssistantScreen(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text("GUARDIÃO XFLUX", color = Color(0xFF00E5FF), fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
-                    Text("Assistente de proteção", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                    Text("Orientação passo a passo", color = Color(0xFFB5C0CC), fontSize = 12.sp)
+                    Text("Assistente de proteção", color = Color.White, fontWeight = FontWeight.Bold, fontSize = adaptiveSp(17))
+                    Text("Orientação passo a passo", color = Color(0xFFB5C0CC), fontSize = adaptiveSp(12))
                 }
                 Icon(Icons.Default.Security, null, tint = Color(0xFFC9A45C))
             }
         }
-        Text("CONVERSA COM O GUARDIÃO", color = Color(0xFFC9A45C), fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
+        Text("CONVERSA COM O GUARDIÃO", color = Color(0xFFC9A45C), fontWeight = FontWeight.Bold, fontSize = adaptiveSp(12), modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 6.dp)) {
             items(messages) { msg ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = if (msg.fromUser) Arrangement.End else Arrangement.Start) {
                     Surface(color = if (msg.fromUser) Color(0xFF073C65) else Color(0xFF071827), shape = RoundedCornerShape(16.dp), modifier = Modifier.widthIn(max = 310.dp)) {
-                        Text(msg.text, color = Color.White, modifier = Modifier.padding(12.dp), fontSize = 13.sp)
+                        Text(msg.text, color = Color.White, modifier = Modifier.padding(12.dp), fontSize = adaptiveSp(13))
                     }
                 }
             }
         }
-        Text("ATALHOS", color = Color(0xFFC9A45C), fontWeight = FontWeight.Bold, fontSize = 11.sp)
+        Text("ATALHOS", color = Color(0xFFC9A45C), fontWeight = FontWeight.Bold, fontSize = adaptiveSp(11))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            OutlinedButton(onClick = onOpenProtection, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) { Text("Proteção", fontSize = 11.sp) }
-            OutlinedButton(onClick = onOpenAllowed, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) { Text("Permitidos", fontSize = 11.sp) }
-            OutlinedButton(onClick = onOpenBlocked, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) { Text("Bloqueados", fontSize = 11.sp) }
+            OutlinedButton(onClick = onOpenProtection, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) { Text("Proteção", fontSize = adaptiveSp(11)) }
+            OutlinedButton(onClick = onOpenAllowed, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) { Text("Permitidos", fontSize = adaptiveSp(11)) }
+            OutlinedButton(onClick = onOpenBlocked, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) { Text("Bloqueados", fontSize = adaptiveSp(11)) }
         }
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -152,6 +153,10 @@ fun SamuraiAssistantScreen(
                 Icon(Icons.Default.Send, "Enviar pergunta", tint = Color(0xFF00E5FF))
             }
         }
-        Text("O Guardião orienta. As configurações do WhatsApp são alteradas por você no próprio aplicativo.", color = Color(0xFF8493A3), fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
+        Text("O Guardião orienta. As configurações do WhatsApp são alteradas por você no próprio aplicativo.", color = Color(0xFF8493A3), fontSize = adaptiveSp(10), modifier = Modifier.padding(top = 5.dp))
     }
 }
+
+
+@Composable
+private fun adaptiveSp(size: Int) = (size * (LocalDensity.current.fontScale.coerceAtMost(1.15f) / LocalDensity.current.fontScale)).sp
