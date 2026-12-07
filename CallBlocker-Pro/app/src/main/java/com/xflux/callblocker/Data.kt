@@ -39,6 +39,7 @@ object HistoryStore {
         AppDb.get(context).blockedDao().insert(
             BlockedCall(number = number.ifBlank { "Número oculto" }, timestamp = System.currentTimeMillis(), reason = reason)
         )
+        CloudBackupManager.requestSync(context)
     }
 }
 
@@ -47,7 +48,10 @@ object HistoryMigration {
     private const val MARKER_PREF = "history_room_migrated"
     suspend fun importLegacy(context: Context, dao: BlockedDao) = withContext(Dispatchers.IO) {
         val marker = context.getSharedPreferences(MARKER_PREF, Context.MODE_PRIVATE)
-        if (marker.getBoolean("done", false)) return@withContext
+        if (marker.getBoolean("done", false)) {
+            CloudBackupManager.requestSync(context)
+            return@withContext
+        }
         val rows = try {
             val json = org.json.JSONArray(context.getSharedPreferences(LEGACY_PREF, 0).getString("items", "[]"))
             buildList {
@@ -61,5 +65,6 @@ object HistoryMigration {
         } catch (_: Exception) { emptyList() }
         if (rows.isNotEmpty() && dao.count() == 0) rows.forEach { dao.insert(it) }
         marker.edit().putBoolean("done", true).apply()
+        CloudBackupManager.requestSync(context)
     }
 }
