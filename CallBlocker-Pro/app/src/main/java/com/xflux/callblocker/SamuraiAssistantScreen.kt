@@ -97,7 +97,7 @@ fun SamuraiAssistantScreen(
     }
 
     Column(Modifier.fillMaxSize().background(Color(0xFF080C12)).padding(14.dp)) {
-        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF151D27)), shape = RoundedCornerShape(22.dp)) {
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF071827)), shape = RoundedCornerShape(22.dp)) {
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Image(
                     painter = painterResource(R.drawable.samurai_guardian),
@@ -114,7 +114,7 @@ fun SamuraiAssistantScreen(
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("GUARDIÃO XFLUX", color = Color(0xFF22D3B0), fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                    Text("GUARDIÃO XFLUX", color = Color(0xFF00E5FF), fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
                     Text("Assistente de proteção", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     Text("Orientação passo a passo", color = Color(0xFFB5C0CC), fontSize = 12.sp)
                 }
@@ -125,7 +125,7 @@ fun SamuraiAssistantScreen(
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(vertical = 6.dp)) {
             items(messages) { msg ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = if (msg.fromUser) Arrangement.End else Arrangement.Start) {
-                    Surface(color = if (msg.fromUser) Color(0xFF17483F) else Color(0xFF151D27), shape = RoundedCornerShape(16.dp), modifier = Modifier.widthIn(max = 310.dp)) {
+                    Surface(color = if (msg.fromUser) Color(0xFF073C65) else Color(0xFF071827), shape = RoundedCornerShape(16.dp), modifier = Modifier.widthIn(max = 310.dp)) {
                         Text(msg.text, color = Color.White, modifier = Modifier.padding(12.dp), fontSize = 13.sp)
                     }
                 }
@@ -149,7 +149,7 @@ fun SamuraiAssistantScreen(
                     input = ""
                 }
             }, enabled = input.isNotBlank()) {
-                Icon(Icons.Default.Send, "Enviar pergunta", tint = Color(0xFF22D3B0))
+                Icon(Icons.Default.Send, "Enviar pergunta", tint = Color(0xFF00E5FF))
             }
         }
         Text("O Guardião orienta. As configurações do WhatsApp são alteradas por você no próprio aplicativo.", color = Color(0xFF8493A3), fontSize = 10.sp, modifier = Modifier.padding(top = 5.dp))
