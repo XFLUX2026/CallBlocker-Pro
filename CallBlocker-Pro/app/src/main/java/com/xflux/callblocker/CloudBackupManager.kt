@@ -72,13 +72,20 @@ object CloudBackupManager {
         context: Context,
         uri: Uri,
         grantFlags: Int
-    ): Int {
-        connect(context, uri, grantFlags)
+    ): CloudRestoreResult {
+        // Restaurar só exige leitura. Alguns provedores não concedem escrita ao
+        // selecionar um arquivo existente; nesse caso a restauração ainda funciona.
         val input = context.contentResolver.openInputStream(uri)
             ?: error("Não foi possível abrir o backup no provedor escolhido.")
         val inserted = input.use { BackupManager.restore(context, it) }
-        // Atualiza o arquivo com a mesclagem final, sem apagar dados locais.
-        sync(context)
-        return inserted
+
+        val connected = runCatching {
+            connect(context, uri, grantFlags)
+            sync(context)
+        }.isSuccess
+        return CloudRestoreResult(inserted, connected)
     }
 }
+
+
+data class CloudRestoreResult(val importedRows: Int, val connectedForSync: Boolean)
