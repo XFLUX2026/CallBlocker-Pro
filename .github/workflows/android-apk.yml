@@ -4,6 +4,7 @@ on:
     branches:
       - "feature/versao-2-completa"
       - "feature/backup-restauracao-2-4"
+      - "feature/samurai-assistente-xflux"
     paths:
       - "CallBlocker-Pro/**"
       - ".github/workflows/android-apk.yml"
