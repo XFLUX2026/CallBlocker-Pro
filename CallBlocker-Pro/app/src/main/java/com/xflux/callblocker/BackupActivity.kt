@@ -35,7 +35,7 @@ class BackupActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = BackupMint, background = BackupNavy, surface = BackupPanel)) {
                 val scope = rememberCoroutineScope()
-                var status by remember { mutableStateOf("Conecte seu Google Drive para manter uma cópia atualizada na nuvem.") }
+                var status by remember { mutableStateOf("Conecte o Google Drive, OneDrive ou outro provedor de arquivos para manter uma cópia atualizada na nuvem.") }
                 var working by remember { mutableStateOf(false) }
                 var pendingRestore by remember { mutableStateOf<Uri?>(null) }
                 var cloudConnected by remember { mutableStateOf(CloudBackupManager.isConnected(this@BackupActivity)) }
@@ -95,7 +95,7 @@ class BackupActivity : ComponentActivity() {
                         Column(Modifier.padding(18.dp)) {
                             Text("Backup automático na nuvem", color = BackupMint, style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.height(8.dp))
-                            Text("Conecte um arquivo no Google Drive. O CallBlocker Pro atualizará essa cópia quando números, proteção ou histórico forem alterados.", color = Color.White)
+                            Text("Escolha um arquivo no Google Drive, OneDrive ou outro provedor disponível no Android. O CallBlocker Pro atualizará essa cópia quando números, DDDs, proteção ou histórico forem alterados.", color = Color.White)
                             Spacer(Modifier.height(8.dp))
                             Text(if (cloudConnected) "Arquivo de nuvem conectado neste aparelho." else "Ainda não há arquivo de nuvem conectado.",
                                 color = if (cloudConnected) BackupMint else BackupMuted)
@@ -104,7 +104,7 @@ class BackupActivity : ComponentActivity() {
                     Spacer(Modifier.height(14.dp))
                     Button(onClick = { createCloudBackup.launch("CallBlockerPro-backup.json") }, enabled = !working, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Default.Cloud, null); Spacer(Modifier.width(8.dp))
-                        Text(if (cloudConnected) "Trocar arquivo do Google Drive" else "Conectar Google Drive")
+                        Text(if (cloudConnected) "Trocar arquivo na nuvem" else "Conectar armazenamento na nuvem")
                     }
                     OutlinedButton(onClick = {
                         scope.launch {
@@ -122,7 +122,7 @@ class BackupActivity : ComponentActivity() {
                     }
                     OutlinedButton(onClick = { chooseCloudBackup.launch(arrayOf("application/json", "text/plain", "*/*")) },
                         enabled = !working, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Default.CloudDownload, null); Spacer(Modifier.width(8.dp)); Text("Restaurar do Google Drive")
+                        Icon(Icons.Default.CloudDownload, null); Spacer(Modifier.width(8.dp)); Text("Restaurar da nuvem")
                     }
                     Spacer(Modifier.height(18.dp))
                     HorizontalDivider(color = BackupPanel)
