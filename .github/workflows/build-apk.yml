@@ -3,6 +3,11 @@ name: Build CallBlocker Pro APK
 on:
   push:
     branches: [ main, feature/historico-e-icone, feature/versao-2-completa, feature/backup-automatico-google-drive, feature/samurai-assistente-xflux ]
+  pull_request:
+    branches: [ main ]
+    paths:
+      - "CallBlocker-Pro/**"
+      - ".github/workflows/build-apk.yml"
   workflow_dispatch:
 
 permissions:
