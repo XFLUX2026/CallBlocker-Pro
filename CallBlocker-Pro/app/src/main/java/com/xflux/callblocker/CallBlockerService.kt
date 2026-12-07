@@ -20,7 +20,8 @@ class CallBlockerService : CallScreeningService() {
 
         val raw = details.handle?.schemeSpecificPart.orEmpty()
         val manuallyBlocked = BlockList.contains(this, raw)
-        val allowed = !manuallyBlocked && AllowList.isAllowed(this, raw)
+        val allowedByDdd = !manuallyBlocked && DddAllowList.isAllowed(this, raw)
+        val allowed = !manuallyBlocked && (allowedByDdd || AllowList.isAllowed(this, raw))
         val response = CallResponse.Builder()
             .setDisallowCall(!allowed)
             .setRejectCall(!allowed)
@@ -34,6 +35,7 @@ class CallBlockerService : CallScreeningService() {
             val number = raw.ifBlank { "Número oculto" }
             val reason = when {
                 manuallyBlocked -> "Bloqueado manualmente"
+                allowedByDdd -> "Liberado pelo DDD configurado"
                 raw.isBlank() -> "Número oculto"
                 else -> "Número não autorizado"
             }
