@@ -11,6 +11,11 @@ class CloudBackupWorker(
     override suspend fun doWork(): Result = try {
         CloudBackupManager.sync(applicationContext)
         Result.success()
+    } catch (_: SecurityException) {
+        // A permissão do provedor foi revogada; o usuário precisa reconectar o arquivo.
+        Result.failure()
+    } catch (_: IllegalArgumentException) {
+        Result.failure()
     } catch (_: Exception) {
         Result.retry()
     }
