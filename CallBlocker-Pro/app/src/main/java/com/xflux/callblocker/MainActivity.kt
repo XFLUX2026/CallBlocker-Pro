@@ -37,6 +37,8 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
@@ -50,7 +52,14 @@ private val Danger = Color(0xFFFF817D)
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { CallBlockerScreen() }
+        setContent {
+            val currentDensity = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides currentDensity.copy(fontScale = currentDensity.fontScale.coerceAtMost(1.15f))
+            ) {
+                CallBlockerScreen()
+            }
+        }
     }
 
     @Composable
@@ -94,11 +103,11 @@ class MainActivity : ComponentActivity() {
         MaterialTheme(colorScheme = darkColorScheme(primary = Mint, background = Navy, surface = Panel, onSurface = Color.White)) {
             Scaffold(containerColor = Navy, bottomBar = {
                 NavigationBar(containerColor = Panel) {
-                    NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, { Icon(Icons.Default.Shield, null) }, label = { Text("Proteção") })
-                    NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, { Icon(Icons.Default.CheckCircle, null) }, label = { Text("Permitidos") })
-                    NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, { Icon(Icons.Default.Block, null) }, label = { Text("Bloqueados") })
-                    NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, { Icon(Icons.Default.History, null) }, label = { Text("Histórico") })
-                    NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, { Icon(Icons.Default.Security, null) }, label = { Text("Assistente") })
+                    NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, { Icon(Icons.Default.Shield, null) }, label = { Text("Proteção", fontSize = 10.sp, maxLines = 1, softWrap = false) })
+                    NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, { Icon(Icons.Default.CheckCircle, null) }, label = { Text("Permitidos", fontSize = 10.sp, maxLines = 1, softWrap = false) })
+                    NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, { Icon(Icons.Default.Block, null) }, label = { Text("Bloqueados", fontSize = 10.sp, maxLines = 1, softWrap = false) })
+                    NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, { Icon(Icons.Default.History, null) }, label = { Text("Histórico", fontSize = 10.sp, maxLines = 1, softWrap = false) })
+                    NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, { Icon(Icons.Default.Security, null) }, label = { Text("Assistente", fontSize = 10.sp, maxLines = 1, softWrap = false) })
                 }
             }) { padding ->
                 Column(Modifier.fillMaxSize().background(Navy).padding(padding).padding(horizontal = 18.dp, vertical = 14.dp)) {
