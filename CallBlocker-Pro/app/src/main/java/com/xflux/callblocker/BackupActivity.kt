@@ -151,10 +151,14 @@ class BackupActivity : ComponentActivity() {
                                     working = true
                                     status = "Validando e restaurando backup..."
                                     try {
-                                        val inserted = CloudBackupManager.restoreAndConnect(this@BackupActivity, uri,
+                                        val result = CloudBackupManager.restoreAndConnect(this@BackupActivity, uri,
                                             Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-                                        cloudConnected = true
-                                        status = "Restauração concluída. $inserted novos registros importados e nuvem conectada."
+                                        cloudConnected = result.connectedForSync
+                                        status = if (result.connectedForSync) {
+                                            "Restauração concluída. ${result.importedRows} novos registros importados e backup automático conectado."
+                                        } else {
+                                            "Restauração concluída. ${result.importedRows} novos registros importados. Para continuar o backup automático, conecte um arquivo com permissão de gravação."
+                                        }
                                     } catch (error: Exception) {
                                         status = "Backup não restaurado: ${error.localizedMessage ?: "arquivo inválido"}"
                                     } finally { working = false }
