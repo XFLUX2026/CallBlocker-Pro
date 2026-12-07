@@ -40,11 +40,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
-private val Navy = Color(0xFF061D24)
-private val Panel = Color(0xFF0D3038)
+private val Navy = Color(0xFF080C12)
+private val Panel = Color(0xFF151D27)
 private val Mint = Color(0xFF22D3B0)
-private val Lime = Color(0xFF9AF36A)
-private val Muted = Color(0xFFB8CBCD)
+private val Lime = Color(0xFF22D3B0)
+private val Muted = Color(0xFFB5C0CC)
 private val Danger = Color(0xFFFF817D)
 
 class MainActivity : ComponentActivity() {
@@ -96,6 +96,7 @@ class MainActivity : ComponentActivity() {
                     NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, { Icon(Icons.Default.CheckCircle, null) }, label = { Text("Permitidos") })
                     NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, { Icon(Icons.Default.Block, null) }, label = { Text("Bloqueados") })
                     NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, { Icon(Icons.Default.History, null) }, label = { Text("Histórico") })
+                    NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, { Icon(Icons.Default.Security, null) }, label = { Text("Assistente") })
                 }
             }) { padding ->
                 Column(Modifier.fillMaxSize().background(Navy).padding(padding).padding(horizontal = 18.dp, vertical = 14.dp)) {
@@ -213,6 +214,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         }
+                        4 -> SamuraiAssistantScreen(onOpenProtection = { selectedTab = 0 }, onOpenAllowed = { selectedTab = 1 }, onOpenBlocked = { selectedTab = 2 })
                         else -> {
                             HistoryScreen(dao = historyDao, onChanged = {
                                 refresh++
