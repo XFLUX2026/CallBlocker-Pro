@@ -58,7 +58,9 @@ fun CallBlockerDashboard(
     onAssistant: () -> Unit
 ) {
     Column(
-        Modifier.fillMaxSize().background(TechBlack).verticalScroll(androidx.compose.foundation.rememberScrollState()),
+        Modifier.fillMaxSize().widthIn(max = 560.dp).align(Alignment.CenterHorizontally)
+            .background(TechBlack).verticalScroll(androidx.compose.foundation.rememberScrollState())
+            .padding(horizontal = 3.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -72,20 +74,20 @@ fun CallBlockerDashboard(
             colors = CardDefaults.cardColors(containerColor = Color(0xFF061321))
         ) {
             Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(0.92f), contentAlignment = Alignment.Center) {
-                    AnimatedXFluxRadar(active, Modifier.size(156.dp))
+                Box(Modifier.weight(0.78f), contentAlignment = Alignment.Center) {
+                    AnimatedXFluxRadar(active, Modifier.size(104.dp))
                 }
-                Column(Modifier.weight(1.08f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("GUARDIÃO", color = Color.White, fontSize = adaptiveSp(20), fontWeight = FontWeight.Black)
+                Column(Modifier.weight(1.22f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text("GUARDIÃO", color = Color.White, fontSize = adaptiveSp(17), fontWeight = FontWeight.Black)
                     Text("XFLUX", color = TechCyan, fontSize = adaptiveSp(20), fontWeight = FontWeight.Black)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Shield, null, tint = TechCyan, modifier = Modifier.size(29.dp))
+                        Icon(Icons.Default.Shield, null, tint = TechCyan, modifier = Modifier.size(23.dp))
                         Spacer(Modifier.width(7.dp))
                         Column(Modifier.weight(1f)) {
                             Text("Proteção", color = Color.White, fontSize = adaptiveSp(13))
                             Text(if (active) "ATIVADA" else "DESATIVADA",
                                 color = if (active) TechCyan else Color(0xFFFF7777),
-                                fontWeight = FontWeight.Black, fontSize = adaptiveSp(17))
+                                fontWeight = FontWeight.Black, fontSize = adaptiveSp(14))
                         }
                         Switch(checked = active, onCheckedChange = { onToggleProtection() },
                             colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = TechBlue,
@@ -116,7 +118,7 @@ fun CallBlockerDashboard(
         DashboardAction("Bloquear DDD", Icons.Default.LocationOn, onDdd)
         DashboardAction("Histórico", Icons.Default.Checklist, onHistory)
         Row(
-            Modifier.fillMaxWidth().height(146.dp)
+            Modifier.fillMaxWidth().height(124.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.linearGradient(listOf(Color(0xFF071B31), Color(0xFF03101D))))
                 .border(1.dp, TechCyan.copy(alpha = .75f), RoundedCornerShape(22.dp))
@@ -125,12 +127,12 @@ fun CallBlockerDashboard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Converse com o Guardião", color = Color.White, fontWeight = FontWeight.Bold, fontSize = adaptiveSp(16))
-                Text("Escreva sua dúvida e receba orientação passo a passo.", color = TechMuted, fontSize = adaptiveSp(12))
+                Text("Converse com o Guardião", color = Color.White, fontWeight = FontWeight.Bold, fontSize = adaptiveSp(14))
+                Text("Escreva sua dúvida e receba orientação passo a passo.", color = TechMuted, fontSize = adaptiveSp(11))
                 Text("TOQUE PARA COMEÇAR  ›", color = TechCyan, fontWeight = FontWeight.Bold, fontSize = adaptiveSp(11))
             }
             Image(painterResource(R.drawable.samurai_guardian), "Guardião XFLUX",
-                Modifier.size(132.dp, 146.dp).align(Alignment.Bottom))
+                Modifier.size(104.dp, 124.dp).align(Alignment.Bottom))
         }
         Text("XFLUX  •  PROTEÇÃO INTELIGENTE", color = TechMuted, fontSize = adaptiveSp(11),
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp))
@@ -140,14 +142,14 @@ fun CallBlockerDashboard(
 @Composable
 private fun DashboardAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().height(66.dp).clip(RoundedCornerShape(18.dp))
+        Modifier.fillMaxWidth().heightIn(min = 58.dp).clip(RoundedCornerShape(18.dp))
             .background(Brush.horizontalGradient(listOf(Color(0xFF071B2D), Color(0xFF06111F))))
             .border(1.dp, TechCyan.copy(alpha = .85f), RoundedCornerShape(18.dp))
             .clickable(onClick = onClick).padding(horizontal = 15.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = TechCyan, modifier = Modifier.size(31.dp))
-        Text(label, color = Color.White, fontSize = adaptiveSp(16), fontWeight = FontWeight.SemiBold,
+        Icon(icon, null, tint = TechCyan, modifier = Modifier.size(27.dp))
+        Text(label, color = Color.White, fontSize = adaptiveSp(15), fontWeight = FontWeight.SemiBold,
             modifier = Modifier.weight(1f).padding(start = 15.dp))
         Icon(Icons.Default.ChevronRight, null, tint = TechCyan, modifier = Modifier.size(30.dp))
     }
