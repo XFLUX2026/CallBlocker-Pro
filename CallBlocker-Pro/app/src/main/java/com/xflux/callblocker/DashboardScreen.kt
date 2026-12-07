@@ -41,8 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val TechBlack = Color(0xFF030811)
-private val TechBlue = Color(0xFF087BFF)
-private val TechCyan = Color(0xFF00E5FF)
+private val TechBlue = Color(0xFF168BFF)
+private val TechCyan = Color(0xFF00DFFF)
 private val TechGold = Color(0xFFD9AC55)
 private val TechMuted = Color(0xFFB9C8D9)
 
@@ -116,7 +116,7 @@ fun CallBlockerDashboard(
         DashboardAction("Bloquear DDD", Icons.Default.LocationOn, onDdd)
         DashboardAction("Histórico", Icons.Default.Checklist, onHistory)
         Row(
-            Modifier.fillMaxWidth().height(126.dp)
+            Modifier.fillMaxWidth().height(146.dp)
                 .clip(RoundedCornerShape(22.dp))
                 .background(Brush.linearGradient(listOf(Color(0xFF071B31), Color(0xFF03101D))))
                 .border(1.dp, TechCyan.copy(alpha = .75f), RoundedCornerShape(22.dp))
@@ -130,7 +130,7 @@ fun CallBlockerDashboard(
                 Text("TOQUE PARA COMEÇAR  ›", color = TechCyan, fontWeight = FontWeight.Bold, fontSize = adaptiveSp(11))
             }
             Image(painterResource(R.drawable.samurai_guardian), "Guardião XFLUX",
-                Modifier.size(118.dp).align(Alignment.Bottom))
+                Modifier.size(132.dp, 146.dp).align(Alignment.Bottom))
         }
         Text("XFLUX  •  PROTEÇÃO INTELIGENTE", color = TechMuted, fontSize = adaptiveSp(11),
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp))

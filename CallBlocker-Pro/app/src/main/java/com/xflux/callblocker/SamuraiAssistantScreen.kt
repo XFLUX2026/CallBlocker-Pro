@@ -97,8 +97,8 @@ fun SamuraiAssistantScreen(
         }
     }
 
-    Column(Modifier.fillMaxSize().background(Color(0xFF080C12)).padding(14.dp)) {
-        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF071827)), shape = RoundedCornerShape(22.dp)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFF030811)).padding(14.dp)) {
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF061321)), shape = RoundedCornerShape(22.dp)) {
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Image(
                     painter = painterResource(R.drawable.samurai_guardian),
@@ -115,11 +115,11 @@ fun SamuraiAssistantScreen(
                 )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("GUARDIÃO XFLUX", color = Color(0xFF00E5FF), fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
+                    Text("GUARDIÃO XFLUX", color = Color(0xFF00DFFF), fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
                     Text("Assistente de proteção", color = Color.White, fontWeight = FontWeight.Bold, fontSize = adaptiveSp(17))
                     Text("Orientação passo a passo", color = Color(0xFFB5C0CC), fontSize = adaptiveSp(12))
                 }
-                Icon(Icons.Default.Security, null, tint = Color(0xFFC9A45C))
+                Icon(Icons.Default.Security, null, tint = Color(0xFFD9AC55))
             }
         }
         Text("CONVERSA COM O GUARDIÃO", color = Color(0xFFC9A45C), fontWeight = FontWeight.Bold, fontSize = adaptiveSp(12), modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
