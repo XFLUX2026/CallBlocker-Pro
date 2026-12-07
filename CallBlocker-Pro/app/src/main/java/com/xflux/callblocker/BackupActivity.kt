@@ -1,5 +1,6 @@
 package com.xflux.callblocker
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -11,7 +12,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,19 +35,37 @@ class BackupActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = BackupMint, background = BackupNavy, surface = BackupPanel)) {
                 val scope = rememberCoroutineScope()
-                var status by remember { mutableStateOf("Faça uma cópia antes de trocar de aparelho ou atualizar o aplicativo.") }
+                var status by remember { mutableStateOf("Conecte seu Google Drive para manter uma cópia atualizada na nuvem.") }
                 var working by remember { mutableStateOf(false) }
                 var pendingRestore by remember { mutableStateOf<Uri?>(null) }
+                var cloudConnected by remember { mutableStateOf(CloudBackupManager.isConnected(this@BackupActivity)) }
 
-                val createBackup = rememberLauncherForActivityResult(
-                    ActivityResultContracts.CreateDocument("application/json")
-                ) { uri ->
+                val createCloudBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
                     if (uri != null) scope.launch {
                         working = true
-                        status = "Criando backup..."
+                        status = "Conectando o arquivo e criando o primeiro backup..."
                         try {
-                            val output = contentResolver.openOutputStream(uri)
-                                ?: error("Não foi possível criar o arquivo.")
+                            CloudBackupManager.connect(this@BackupActivity, uri,
+                                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                            val count = CloudBackupManager.sync(this@BackupActivity)
+                            cloudConnected = true
+                            status = "Arquivo conectado. Backup inicial concluído; ${count ?: 0} registros do histórico salvos."
+                        } catch (error: Exception) {
+                            status = "Não foi possível conectar o arquivo: ${error.localizedMessage ?: "erro desconhecido"}"
+                        } finally { working = false }
+                    }
+                }
+
+                val chooseCloudBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                    if (uri != null) pendingRestore = uri
+                }
+
+                val createLocalBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+                    if (uri != null) scope.launch {
+                        working = true
+                        status = "Criando cópia manual..."
+                        try {
+                            val output = contentResolver.openOutputStream(uri) ?: error("Não foi possível criar o arquivo.")
                             val count = output.use { BackupManager.export(this@BackupActivity, it) }
                             status = "Backup concluído. $count registros do histórico incluídos."
                         } catch (error: Exception) {
@@ -52,14 +73,19 @@ class BackupActivity : ComponentActivity() {
                         } finally { working = false }
                     }
                 }
-                val chooseBackup = rememberLauncherForActivityResult(
-                    ActivityResultContracts.OpenDocument()
-                ) { uri -> pendingRestore = uri }
 
-                Column(
-                    Modifier.fillMaxSize().background(BackupNavy).padding(20.dp),
-                    horizontalAlignment = Alignment.Start
-                ) {
+                LaunchedEffect(Unit) {
+                    if (cloudConnected) {
+                        runCatching {
+                            val count = CloudBackupManager.sync(this@BackupActivity)
+                            status = "Sincronização automática concluída. ${count ?: 0} registros do histórico salvos."
+                        }.onFailure {
+                            status = "Não foi possível atualizar a cópia na nuvem. Reconecte o arquivo do Drive."
+                        }
+                    }
+                }
+
+                Column(Modifier.fillMaxSize().background(BackupNavy).padding(20.dp), horizontalAlignment = Alignment.Start) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { finish() }) { Icon(Icons.Default.ArrowBack, "Voltar", tint = Color.White) }
                         Text("Backup e restauração", style = MaterialTheme.typography.titleLarge, color = Color.White)
@@ -67,50 +93,57 @@ class BackupActivity : ComponentActivity() {
                     Spacer(Modifier.height(20.dp))
                     Card(colors = CardDefaults.cardColors(containerColor = BackupPanel), shape = RoundedCornerShape(20.dp)) {
                         Column(Modifier.padding(18.dp)) {
-                            Text("Seus dados protegidos", color = BackupMint, style = MaterialTheme.typography.titleMedium)
+                            Text("Backup automático na nuvem", color = BackupMint, style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.height(8.dp))
-                            Text(
-                                "O arquivo inclui números permitidos, números bloqueados, estado da proteção, configurações e histórico de chamadas.",
-                                color = Color.White
-                            )
+                            Text("Conecte um arquivo no Google Drive. O CallBlocker Pro atualizará essa cópia quando números, proteção ou histórico forem alterados.", color = Color.White)
                             Spacer(Modifier.height(8.dp))
-                            Text(
-                                "A restauração mescla os dados e evita repetir registros iguais. Ela não apaga as informações que já estão no aparelho.",
-                                color = BackupMuted
-                            )
+                            Text(if (cloudConnected) "Arquivo de nuvem conectado neste aparelho." else "Ainda não há arquivo de nuvem conectado.",
+                                color = if (cloudConnected) BackupMint else BackupMuted)
                         }
                     }
+                    Spacer(Modifier.height(14.dp))
+                    Button(onClick = { createCloudBackup.launch("CallBlockerPro-backup.json") }, enabled = !working, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.Cloud, null); Spacer(Modifier.width(8.dp))
+                        Text(if (cloudConnected) "Trocar arquivo do Google Drive" else "Conectar Google Drive")
+                    }
+                    OutlinedButton(onClick = {
+                        scope.launch {
+                            working = true
+                            status = "Sincronizando com a nuvem..."
+                            try {
+                                val count = CloudBackupManager.sync(this@BackupActivity) ?: error("Conecte primeiro um arquivo do Google Drive.")
+                                status = "Sincronização concluída. $count registros do histórico salvos."
+                            } catch (error: Exception) {
+                                status = "Falha na sincronização: ${error.localizedMessage ?: "erro desconhecido"}"
+                            } finally { working = false }
+                        }
+                    }, enabled = !working && cloudConnected, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.CloudSync, null); Spacer(Modifier.width(8.dp)); Text("Sincronizar agora")
+                    }
+                    OutlinedButton(onClick = { chooseCloudBackup.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                        enabled = !working, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.CloudDownload, null); Spacer(Modifier.width(8.dp)); Text("Restaurar do Google Drive")
+                    }
                     Spacer(Modifier.height(18.dp))
-                    Button(
-                        onClick = { createBackup.launch("CallBlockerPro-backup.json") },
-                        enabled = !working,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Default.Save, null); Spacer(Modifier.width(8.dp)); Text("Criar backup")
+                    HorizontalDivider(color = BackupPanel)
+                    Spacer(Modifier.height(12.dp))
+                    Text("Backup em arquivo", color = BackupMint, style = MaterialTheme.typography.titleMedium)
+                    OutlinedButton(onClick = { createLocalBackup.launch("CallBlockerPro-backup.json") },
+                        enabled = !working, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Default.Save, null); Spacer(Modifier.width(8.dp)); Text("Criar backup manual")
                     }
-                    OutlinedButton(
-                        onClick = { chooseBackup.launch(arrayOf("application/json", "text/plain", "*/*")) },
-                        enabled = !working,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Icon(Icons.Default.CloudDownload, null); Spacer(Modifier.width(8.dp)); Text("Restaurar backup")
-                    }
-                    Spacer(Modifier.height(16.dp))
                     if (working) LinearProgressIndicator(Modifier.fillMaxWidth())
                     Text(status, color = BackupMuted, modifier = Modifier.padding(top = 10.dp))
-                    Spacer(Modifier.height(12.dp))
-                    Text(
-                        "Importante: guarde o arquivo em local seguro. O backup local não é sincronização automática na nuvem.",
-                        color = BackupMuted,
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text("Depois de reinstalar o app, escolha Restaurar do Google Drive e selecione o arquivo salvo. A permissão de acesso ao arquivo precisa ser concedida novamente após a reinstalação.",
+                        color = BackupMuted, style = MaterialTheme.typography.bodySmall)
                 }
 
                 pendingRestore?.let { uri ->
                     AlertDialog(
                         onDismissRequest = { pendingRestore = null },
-                        title = { Text("Restaurar este backup?") },
-                        text = { Text("Os dados do arquivo serão mesclados com os dados atuais. Registros duplicados serão ignorados.") },
+                        title = { Text("Restaurar backup da nuvem?") },
+                        text = { Text("Os dados do arquivo serão mesclados com os dados atuais. Registros duplicados serão ignorados. O arquivo escolhido ficará conectado para as próximas sincronizações.") },
                         confirmButton = {
                             TextButton(onClick = {
                                 pendingRestore = null
@@ -118,10 +151,10 @@ class BackupActivity : ComponentActivity() {
                                     working = true
                                     status = "Validando e restaurando backup..."
                                     try {
-                                        val input = contentResolver.openInputStream(uri)
-                                            ?: error("Não foi possível abrir o arquivo.")
-                                        val inserted = input.use { BackupManager.restore(this@BackupActivity, it) }
-                                        status = "Restauração concluída. $inserted novos registros de histórico importados."
+                                        val inserted = CloudBackupManager.restoreAndConnect(this@BackupActivity, uri,
+                                            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                                        cloudConnected = true
+                                        status = "Restauração concluída. $inserted novos registros importados e nuvem conectada."
                                     } catch (error: Exception) {
                                         status = "Backup não restaurado: ${error.localizedMessage ?: "arquivo inválido"}"
                                     } finally { working = false }
