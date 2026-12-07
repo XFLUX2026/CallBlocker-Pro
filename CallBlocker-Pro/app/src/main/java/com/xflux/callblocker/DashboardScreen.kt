@@ -58,7 +58,7 @@ fun CallBlockerDashboard(
     onAssistant: () -> Unit
 ) {
     Column(
-        Modifier.fillMaxSize().widthIn(max = 560.dp).align(Alignment.CenterHorizontally)
+        Modifier.fillMaxSize() .widthIn(max = 560.dp)
             .background(TechBlack).verticalScroll(androidx.compose.foundation.rememberScrollState())
             .padding(horizontal = 3.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
