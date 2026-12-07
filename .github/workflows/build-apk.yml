@@ -3,6 +3,8 @@ name: Build APK
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,9 +17,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Android project
+      - name: Prepare Android project
         run: |
-          unzip -o CallBlocker-Pro-final.zip -d .
+          if [ ! -f CallBlocker-Pro/settings.gradle.kts ]; then
+            unzip -o CallBlocker-Pro-final.zip -d .
+          fi
           test -f CallBlocker-Pro/settings.gradle.kts
           test -f CallBlocker-Pro/app/build.gradle.kts
 
@@ -26,7 +30,6 @@ jobs:
         run: |
           cat >> build.gradle.kts <<'EOF'
 
-          // Keep Java and Kotlin bytecode targets consistent for CI builds.
           android {
               compileOptions {
                   sourceCompatibility = JavaVersion.VERSION_17
