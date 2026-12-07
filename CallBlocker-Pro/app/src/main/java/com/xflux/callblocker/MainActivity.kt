@@ -19,6 +19,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -43,7 +45,8 @@ import kotlinx.coroutines.launch
 private val Navy = Color(0xFF080C12)
 private val Panel = Color(0xFF151D27)
 private val Mint = Color(0xFF22D3B0)
-private val Lime = Color(0xFF22D3B0)
+private val Lime = Color(0xFF42E6C4)
+private val BlueAccent = Color(0xFF4C8DFF)
 private val Muted = Color(0xFFB5C0CC)
 private val Danger = Color(0xFFFF817D)
 
@@ -64,6 +67,7 @@ class MainActivity : ComponentActivity() {
         var blockNumber by remember { mutableStateOf("") }
         var dddInput by remember { mutableStateOf("") }
         var selectedTab by remember { mutableIntStateOf(0) }
+        val drawerState = rememberDrawerState(DrawerValue.Closed)
         var refresh by remember { mutableIntStateOf(0) }
         var blockedCount by remember { mutableIntStateOf(0) }
         val scope = rememberCoroutineScope()
@@ -91,30 +95,101 @@ class MainActivity : ComponentActivity() {
             blockedCount = historyDao.count()
         }
 
-        MaterialTheme(colorScheme = darkColorScheme(primary = Mint, background = Navy, surface = Panel, onSurface = Color.White)) {
-            Scaffold(containerColor = Navy, bottomBar = {
-                NavigationBar(containerColor = Panel) {
-                    NavigationBarItem(selectedTab == 0, { selectedTab = 0 }, { Icon(Icons.Default.Shield, null) }, label = { Text("Proteção") })
-                    NavigationBarItem(selectedTab == 1, { selectedTab = 1 }, { Icon(Icons.Default.CheckCircle, null) }, label = { Text("Permitidos") })
-                    NavigationBarItem(selectedTab == 2, { selectedTab = 2 }, { Icon(Icons.Default.Block, null) }, label = { Text("Bloqueados") })
-                    NavigationBarItem(selectedTab == 3, { selectedTab = 3 }, { Icon(Icons.Default.History, null) }, label = { Text("Histórico") })
-                    NavigationBarItem(selectedTab == 4, { selectedTab = 4 }, { Icon(Icons.Default.Security, null) }, label = { Text("Assistente") })
+        MaterialTheme(colorScheme = darkColorScheme(
+            primary = Mint, secondary = BlueAccent, background = Navy, surface = Panel,
+            onSurface = Color.White, surfaceVariant = Color(0xFF202A36)
+        )) {
+            ModalNavigationDrawer(
+                drawerState = drawerState,
+                scrimColor = Color.Black.copy(alpha = .68f),
+                drawerContent = {
+                    ModalDrawerSheet(
+                        drawerContainerColor = Color(0xFF101720),
+                        drawerContentColor = Color.White,
+                        modifier = Modifier.width(300.dp)
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(20.dp)) {
+                            XfluxLogoMark(Modifier.size(48.dp))
+                            Spacer(Modifier.height(12.dp))
+                            Text("XFLUX", color = Mint, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp, fontSize = 20.sp)
+                            Text("CallBlocker Pro", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text("Central de proteção", color = Muted, fontSize = 12.sp)
+                        }
+                        HorizontalDivider(color = Color(0xFF263342))
+                        val menuItems = listOf(
+                            Triple(0, Icons.Default.Shield, "Proteção"),
+                            Triple(1, Icons.Default.CheckCircle, "Permitidos"),
+                            Triple(2, Icons.Default.Block, "Bloqueados"),
+                            Triple(3, Icons.Default.History, "Histórico"),
+                            Triple(4, Icons.Default.SmartToy, "Guardião XFLUX")
+                        )
+                        menuItems.forEach { (index, icon, label) ->
+                            NavigationDrawerItem(
+                                label = { Text(label, fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Medium) },
+                                selected = selectedTab == index,
+                                onClick = { selectedTab = index; scope.launch { drawerState.close() } },
+                                icon = { Icon(icon, null) },
+                                modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
+                                colors = NavigationDrawerItemDefaults.colors(
+                                    selectedContainerColor = Color(0xFF153D3A),
+                                    selectedIconColor = Mint,
+                                    selectedTextColor = Color.White,
+                                    unselectedIconColor = Muted,
+                                    unselectedTextColor = Muted
+                                )
+                            )
+                        }
+                        Spacer(Modifier.weight(1f))
+                        NavigationDrawerItem(
+                            label = { Text("Backup e restauração") },
+                            selected = false,
+                            onClick = { scope.launch { drawerState.close() }; startActivity(android.content.Intent(this@MainActivity, BackupActivity::class.java)) },
+                            icon = { Icon(Icons.Default.CloudSync, null) },
+                            modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                        )
+                        Spacer(Modifier.height(16.dp))
+                    }
                 }
-            }) { padding ->
-                Column(Modifier.fillMaxSize().background(Navy).padding(padding).padding(horizontal = 18.dp, vertical = 14.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        XfluxLogoMark(Modifier.size(42.dp))
-                        Spacer(Modifier.width(10.dp))
-                        Column {
-                            Text("XFLUX", color = Mint, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
-                            Text("CallBlocker Pro", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                            Text("Sua linha, suas regras.", color = Muted, fontSize = 12.sp)
+            ) {
+                Scaffold(
+                    containerColor = Navy,
+                    floatingActionButton = {
+                        if (selectedTab != 4) {
+                            FloatingActionButton(
+                                onClick = { selectedTab = 4 },
+                                containerColor = Mint,
+                                contentColor = Navy,
+                                shape = CircleShape,
+                                elevation = FloatingActionButtonDefaults.elevation(8.dp)
+                            ) {
+                                Image(
+                                    painter = painterResource(R.drawable.samurai_guardian),
+                                    contentDescription = "Abrir Guardião XFLUX",
+                                    modifier = Modifier.size(54.dp)
+                                )
+                            }
                         }
                     }
-                    TextButton(onClick = { startActivity(android.content.Intent(this@MainActivity, BackupActivity::class.java)) }) {
-                        Icon(Icons.Default.Save, null); Spacer(Modifier.width(6.dp)); Text("Backup e restauração")
+                ) { padding ->
+                Column(Modifier.fillMaxSize().background(Navy).padding(padding).padding(horizontal = 18.dp, vertical = 14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                            Icon(Icons.Default.Menu, "Abrir menu", tint = Mint)
+                        }
+                        XfluxLogoMark(Modifier.size(38.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("XFLUX", color = Mint, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+                            Text("CallBlocker Pro", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Text("Sua linha, suas regras.", color = Muted, fontSize = 11.sp)
+                        }
+                        if (selectedTab != 4) {
+                            IconButton(onClick = { startActivity(android.content.Intent(this@MainActivity, BackupActivity::class.java)) }) {
+                                Icon(Icons.Default.Settings, "Configurações", tint = Muted)
+                            }
+                        }
                     }
-                    Spacer(Modifier.height(14.dp))
+                    Spacer(Modifier.height(10.dp))
                     when (selectedTab) {
                         0 -> {
                             Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(28.dp), modifier = Modifier.fillMaxWidth()) {
@@ -263,6 +338,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+            }
         }
     }
 
@@ -359,12 +435,7 @@ private fun RadarShield(active: Boolean, modifier: Modifier = Modifier) {
             ),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                Icons.Default.Shield,
-                null,
-                tint = radarColor,
-                modifier = Modifier.size(58.dp)
-            )
+            XfluxLogoMark(Modifier.size(48.dp))
         }
     }
 }
