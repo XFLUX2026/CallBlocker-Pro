@@ -231,7 +231,7 @@ fun SamuraiAssistantScreen(
                 Icon(Icons.Default.Security, null, tint = Color(0xFFC9A45C))
             }
         }
-        GuardianSetupPanel(context = context, onOpenProtection = onOpenProtection, onOpenAllowed = onOpenAllowed, onOpenBlocked = onOpenBlocked)
+        GuardianSetupPanel(context = context, onOpenProtection = onOpenProtection, onOpenAllowed = onOpenAllowed, onOpenBlocked = onOpenBlocked, onActivateAi = { keyDraft = apiKey; showSettings = true }, aiEnabled = apiKey.isNotBlank())
         Text("CONVERSA COM O GUARDIÃO", color = Color(0xFFC9A45C), fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp, bottom = 8.dp))
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth(),
@@ -317,7 +317,9 @@ private fun GuardianSetupPanel(
     context: Context,
     onOpenProtection: () -> Unit,
     onOpenAllowed: () -> Unit,
-    onOpenBlocked: () -> Unit
+    onOpenBlocked: () -> Unit,
+    onActivateAi: () -> Unit,
+    aiEnabled: Boolean
 ) {
     var completed by remember {
         mutableStateOf(context.getSharedPreferences("guardian_onboarding", Context.MODE_PRIVATE)
@@ -367,9 +369,15 @@ private fun GuardianSetupPanel(
                 Spacer(Modifier.width(7.dp))
                 Text(if (completed) "Atualizar meu resumo" else "Concluir e ver meu resumo")
             }
+            Text(
+                if (aiEnabled) "Inteligência artificial ativada. Você pode conversar com o Guardião Gemini."
+                else "O modo básico funciona sem chave. A inteligência artificial é opcional e pode ser ativada agora ou depois.",
+                color = if (aiEnabled) Color(0xFF22D3B0) else Color(0xFFB5C0CC), fontSize = 11.sp
+            )
+            OutlinedButton(onClick = onActivateAi, modifier = Modifier.fillMaxWidth()) {
+                Text(if (aiEnabled) "Configurar inteligência artificial" else "Ativar IA opcional")
+            }
             if (completed) {
-                Text("O Guardião básico está disponível sem IA. Para conversas inteligentes e orientações mais amplas, use a engrenagem e escolha ativar a IA opcional.",
-                    color = Color(0xFF22D3B0), fontSize = 11.sp)
                 TextButton(onClick = {
                     completed = false
                     context.getSharedPreferences("guardian_onboarding", Context.MODE_PRIVATE)
