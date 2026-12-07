@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.font.FontWeight
@@ -98,8 +99,15 @@ class MainActivity : ComponentActivity() {
                 }
             }) { padding ->
                 Column(Modifier.fillMaxSize().background(Navy).padding(padding).padding(horizontal = 18.dp, vertical = 14.dp)) {
-                    Text("CallBlocker Pro", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                    Text("Sua linha, suas regras.", color = Muted, fontSize = 13.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        XfluxLogoMark(Modifier.size(42.dp))
+                        Spacer(Modifier.width(10.dp))
+                        Column {
+                            Text("XFLUX", color = Mint, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
+                            Text("CallBlocker Pro", color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                            Text("Sua linha, suas regras.", color = Muted, fontSize = 12.sp)
+                        }
+                    }
                     TextButton(onClick = { startActivity(android.content.Intent(this@MainActivity, BackupActivity::class.java)) }) {
                         Icon(Icons.Default.Save, null); Spacer(Modifier.width(6.dp)); Text("Backup e restauração")
                     }
@@ -244,6 +252,31 @@ class MainActivity : ComponentActivity() {
                 Text(subtitle, color = Muted, fontSize = 12.sp)
             }
         }
+    }
+}
+
+@Composable
+private fun XfluxLogoMark(modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val inset = size.minDimension * 0.20f
+        val start = Offset(inset, inset)
+        val end = Offset(size.width - inset, size.height - inset)
+        val oppositeStart = Offset(size.width - inset, inset)
+        val oppositeEnd = Offset(inset, size.height - inset)
+        drawLine(
+            color = Mint,
+            start = start,
+            end = end,
+            strokeWidth = size.minDimension * 0.17f,
+            cap = StrokeCap.Round
+        )
+        drawLine(
+            color = Color(0xFF3B82F6),
+            start = oppositeStart,
+            end = oppositeEnd,
+            strokeWidth = size.minDimension * 0.17f,
+            cap = StrokeCap.Round
+        )
     }
 }
 
