@@ -2,6 +2,7 @@ package com.xflux.callblocker
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -16,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -64,10 +66,11 @@ fun SamuraiAssistantScreen(
     Column(Modifier.fillMaxSize().background(Color(0xFF080C12)).padding(14.dp)) {
         Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF151D27)), shape = RoundedCornerShape(22.dp)) {
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(66.dp).background(Color(0xFF0A2930), CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Shield, null, tint = Color(0xFF22D3B0), modifier = Modifier.size(54.dp))
-                    Text("X", color = Color(0xFFC9A45C), fontWeight = FontWeight.Black, fontSize = 24.sp)
-                }
+                Image(
+                    painter = painterResource(R.drawable.samurai_guardian),
+                    contentDescription = "Guardião Samurai XFLUX",
+                    modifier = Modifier.size(82.dp)
+                )
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text("GUARDIÃO XFLUX", color = Color(0xFF22D3B0), fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp)
