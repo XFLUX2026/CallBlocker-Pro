@@ -62,6 +62,7 @@ class MainActivity : ComponentActivity() {
         var hasContactsPermission by remember { mutableStateOf(checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED) }
         var allowNumber by remember { mutableStateOf("") }
         var blockNumber by remember { mutableStateOf("") }
+        var dddInput by remember { mutableStateOf("") }
         var selectedTab by remember { mutableIntStateOf(0) }
         var refresh by remember { mutableIntStateOf(0) }
         var blockedCount by remember { mutableIntStateOf(0) }
@@ -80,6 +81,7 @@ class MainActivity : ComponentActivity() {
         }
         val allowedNumbers = remember(refresh) { AllowList.manual(this@MainActivity).toList().sorted() }
         val blockedNumbers = remember(refresh) { BlockList.all(this@MainActivity).toList().sorted() }
+        val allowedDdds = remember(refresh) { DddAllowList.all(this@MainActivity).toList().sorted() }
 
         LaunchedEffect(Unit) {
             roleGranted = roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
@@ -162,6 +164,34 @@ class MainActivity : ComponentActivity() {
                         1 -> {
                             Text("NÚMEROS PERMITIDOS", color = Mint, fontWeight = FontWeight.Bold)
                             Text("Estes números podem ligar mesmo sem estar na sua agenda.", color = Muted, fontSize = 12.sp)
+                            Spacer(Modifier.height(8.dp))
+                            Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(16.dp)) {
+                                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                                    Text("LIBERAR POR DDD", color = Mint, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                    Text("Qualquer número com um DDD cadastrado poderá ligar, mesmo sem estar nos contatos. Bloqueios manuais continuam tendo prioridade.",
+                                        color = Muted, fontSize = 11.sp)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        OutlinedTextField(value = dddInput, onValueChange = { dddInput = it.filter(Char::isDigit).take(2) },
+                                            label = { Text("DDD (2 dígitos)") }, singleLine = true,
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                            modifier = Modifier.weight(1f))
+                                        Spacer(Modifier.width(8.dp))
+                                        Button(onClick = { DddAllowList.add(this@MainActivity, dddInput); dddInput = ""; refresh++ },
+                                            enabled = dddInput.length == 2) { Text("Liberar") }
+                                    }
+                                    if (allowedDdds.isNotEmpty()) {
+                                        Text("DDDs liberados", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                        allowedDdds.forEach { ddd ->
+                                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                                Text("DDD $ddd", color = Mint, modifier = Modifier.weight(1f))
+                                                TextButton(onClick = { DddAllowList.remove(this@MainActivity, ddd); refresh++ }) {
+                                                    Text("Bloquear", color = Danger)
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                             Spacer(Modifier.height(8.dp))
                             if (!hasContactsPermission) {
                                 Button(onClick = { contactsLauncher.launch(Manifest.permission.READ_CONTACTS) }, modifier = Modifier.fillMaxWidth()) {
