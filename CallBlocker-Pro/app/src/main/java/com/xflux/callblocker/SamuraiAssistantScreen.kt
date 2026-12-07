@@ -25,8 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Security
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
@@ -367,7 +365,7 @@ private fun GuardianSetupPanel(
                     .edit().putBoolean("completed", true).apply()
                 refresh++
             }, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Default.CheckCircle, null)
+                Text("✓", color = Color(0xFF22D3B0), fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(7.dp))
                 Text(if (completed) "Atualizar meu resumo" else "Concluir e ver meu resumo")
             }
@@ -399,8 +397,7 @@ private fun GuardianSetupRow(
     onClick: () -> Unit
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Icon(if (done) Icons.Default.CheckCircle else Icons.Default.Info, contentDescription = null,
-            tint = if (done) Color(0xFF22D3B0) else Color(0xFFC9A45C))
+        Text(if (done) "✓" else "•", color = if (done) Color(0xFF22D3B0) else Color(0xFFC9A45C), fontWeight = FontWeight.Bold, fontSize = 20.sp)
         Column(Modifier.weight(1f).padding(horizontal = 9.dp)) {
             Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Text(detail, color = Color(0xFFB5C0CC), fontSize = 10.sp)
